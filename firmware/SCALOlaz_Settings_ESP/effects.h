@@ -9,6 +9,8 @@
 
 //#define FASTLED_INTERNAL
 //#define FASTLED_ALL_PINS_HARDWARE_SPI
+#define FASTLED_ALLOW_INTERRUPTS 0  // Эти два ключа должны помочь от мерцания первого диода
+#define FASTLED_INTERRUPT_RETRY_COUNT 2
 #include "FastLED.h"
 /*
 enum EOrder {

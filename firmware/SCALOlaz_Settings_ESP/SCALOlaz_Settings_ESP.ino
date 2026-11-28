@@ -56,6 +56,7 @@ void setup() {
 
   // ======= AP =======
   WiFi.mode(WIFI_AP_STA);
+  WiFi.setSleepMode(WIFI_NONE_SLEEP);
   WiFi.softAP(APName);
 
   Serial.println("AP IP: " + WiFi.softAPIP().toString());

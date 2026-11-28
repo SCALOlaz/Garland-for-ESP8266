@@ -1,5 +1,5 @@
 #pragma once
-#define VER "3.62"
+#define VER "3.63"
 #define NAME "Garland"
 #define URL "SCALOlaz/Garland-for-ESP8266/master/project.json"
 bool useOTA = true; // Использовать автопоиск новой прошивки или нет?
@@ -11,7 +11,7 @@ String APNver = "APGarland ";   // Кастомим Имя Точки Досту
 
 // ========== Лента ==========
 
-#define LED_PIN D4            // пин ESP8266, куда подключена лента ws2812b или гирлянда ws2812b
+#define LED_PIN D1            // пин ESP8266, куда подключена лента ws2812b или гирлянда ws2812b
 
 #define LED_BRIGHTNESS 30     // стартовая яркость (0-255)
 //#define CURRENT_LIMIT 0    // лимит по току в миллиамперах, автоматически управляет яркостью (пожалей свой блок питания!) 0 - выключить лимит
