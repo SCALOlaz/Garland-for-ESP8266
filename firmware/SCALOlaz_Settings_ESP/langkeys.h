@@ -30,6 +30,7 @@ enum Strings
   LEDOFFSET,
   COLORORDER,
   COLORORDERTEST,
+//  LEDPIN,
   
   LEDPOWER,
   

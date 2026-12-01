@@ -264,6 +264,7 @@ void otaline_list() {  // Соберём строку из массива имё
   if (otaa != "") otaline = otaa;  // Если собралась не пустая строка, передаём её в общее дело
 }
 
+
 void doBrightness() {
     if ((int)db["brightness"]>(int)db["maxbrightness"]) db["brightness"]=(int)db["maxbrightness"];
     if (last_brightness != (int)db["brightness"]) {
@@ -274,6 +275,20 @@ void doBrightness() {
 //      logger.print("Brightness: "); logger.print(br); logger.print(" = "); logger.print(last_brightness); logger.println("%");
     }
 }
+/*
+void get_LedPin(){
+    switch (db["ledpin"].toInt()) {
+      case 0: lLED_PIN = 1; break;
+      case 1: lLED_PIN = 2; break;
+      case 2: lLED_PIN = 3; break;
+      case 3: lLED_PIN = 4; break;
+      case 4: lLED_PIN = 5; break;
+      case 5: lLED_PIN = 6; break;
+      case 6: lLED_PIN = 7; break;
+      default: break;
+    }
+}
+*/
 void get_Order(){ // напролом  "RGB;RBG;GRB;GBR;BRG;BGR"
                   // Изучить: https://community.alexgyver.ru/threads/fastled-nastraivaem-piny-i-porjadok-cvetov-na-letu-ili-kak-rabotat-s-nasledovaniem-klassov-v-c.9732/
     int offs = 0;
@@ -281,6 +296,7 @@ void get_Order(){ // напролом  "RGB;RBG;GRB;GBR;BRG;BGR"
       offs = db["selectledoffset"].toInt();
       Serial.print("Led Offset: ");Serial.println(offs);
     }
+//    get_LedPin();
     Serial.print("Set RGB ORDER, ");
     switch (db["selectledorder"].toInt()) {
         case 0: FastLED.addLeds<WS2812B, LED_PIN, RGB>(ledss, offs, NUM_LEDS).setCorrection( TypicalLEDStrip ); Serial.println("LO: RGB"); break;
@@ -302,8 +318,8 @@ void testRGB(CRGB color) {
 }
 
 void eff_init() {
-    pinMode(LED_PIN, OUTPUT);
     get_Order();
+    pinMode(LED_PIN, OUTPUT);
     FastLED.clear();
     FastLED.setBrightness(0);
     FastLED.show();

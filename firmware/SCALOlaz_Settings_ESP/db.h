@@ -32,6 +32,7 @@ void db_init() {
   db.init("num_leds", (int)20);
   db.init("selectledoffset", (uint8_t)0);
   db.init("toggleoffset", (bool)0);
+//  db.init("ledpin", (uint8_t)0);
   db.init("selectledorder", (uint8_t)0);
 
   db.init("togglepower", (bool)0);

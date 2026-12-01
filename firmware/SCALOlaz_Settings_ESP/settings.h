@@ -11,6 +11,7 @@ int n_ll = NUM_LEDS;
 String a_ln = " (" + (String)(gGradientPaletteCount-1) + ")";
 
 uint8_t tab = db["type"]; // 
+//uint8_t lpin = db["ledpin"];  //
 
 uint8_t color_theme = db["selecttheme"];   // Тема морды
               const sets::Colors colors[] = {
@@ -184,7 +185,12 @@ static void build(sets::Builder& b) {
                     b.Slider(SH("selectpower"), LANG(LEDPOWER), 500, 8000, 500, " mA");
                     b.endRow();
                 }   
-
+                
+          //      if (b.beginRow("")) {
+          //          b.Select(SH("ledpin"), LANG(LEDPIN), "D1;D2;D3;D4;D5;D6;D7", &lpin);
+          //          b.endRow();
+          //      }
+                
                 if (b.beginGroup("")) {
                   b.Select(SH("selectledorder"), LANG(COLORORDER), "RGB;RBG;GRB;GBR;BRG;BGR");
                   if (b.beginRow(LANG(COLORORDERTEST), sets::DivType::Block)) {
@@ -461,6 +467,11 @@ static void build(sets::Builder& b) {
           gCurrentPalette /*gTargetPalette*/ = gGradientPalettes[gCurrentPaletteNumber];
           db.update();
           break;
+//       case SH("ledpin"):
+//          Serial.print("isAction Change LED PIN to: ");Serial.println((uint8_t)b.build.value);
+//          db["ledpin"] = (uint8_t)b.build.value;
+//          db.update();
+//          break;
       case SH("selectledorder"):
           db.update();
           Serial.print("Change LEDS RGB ORDER to: ");Serial.println((uint8_t)b.build.value);
