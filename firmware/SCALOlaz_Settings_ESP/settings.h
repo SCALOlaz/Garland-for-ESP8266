@@ -289,7 +289,7 @@ static void build(sets::Builder& b) {
                 b.Select(SH("selectpalette"), LANG(PALLLIST) + a_ln + ":", palwg);
                 b.Switch(SH("toggle_clear_eff"), LANG(ONOFFCLR) );
                 b.Switch(SH("toggle_background"), LANG(ONOFFFILLINGBKG) );
-
+                b.Switch(SH("dirchan"), LANG(DIRCHAN) );
                 if (b.beginRow("")) {
                     b.Switch(SH("toggle_glitter"), /*LANG(ONOFFCANDLESS)*/ "" );
                     if (b.beginMenu(LANG(GLITTERSETTINGS) )) {

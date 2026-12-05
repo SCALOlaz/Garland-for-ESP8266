@@ -43,7 +43,7 @@ void db_init() {
   db.init("eff_interval", 30);
   db.init("eff_speed", 100);
   db.init("scale", 1000);
-  
+  db.init("dirchan", (bool)1);
   db.init("toggle_clear_eff", (bool)0);
   db.init("toggle_candless", (bool)0);
   db.init("candless_start", (int)5);

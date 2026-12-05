@@ -394,7 +394,9 @@ void new_friction() {
         loadingFlag = true;           // Инитим настройки эффекта
         if (db["toggle_pallchange"] == true) palChange();   // Рандомим поллитру
         if (db["toggle_spark"] == true && db["toggle_sparkautochange"]) sparkChange();  // Рандомим искры, или чо там есть вообще
-        thisdir = thisdir * -1;              // random(0,1); //                       // Меняем направление движухи в эффекте
+        if ((bool)db["dirchan"]) {
+            thisdir = thisdir * -1;              // random(0,1); //                       // Меняем направление движухи в эффекте
+        } else thisdir = 1;
         Serial.println("... Change Direction");
         effectsTimer = millis();          // обнуляем таймер эффекта
         
