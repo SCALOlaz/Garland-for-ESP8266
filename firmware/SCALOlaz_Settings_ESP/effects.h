@@ -119,7 +119,7 @@ uint32_t getPixColor(int thisPixel) {
 }
 
 
-constexpr int EF_SIZE = 20;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_SIZE = 21;  // Кол-во записей массива эффектов. НЕ забываем считать
 struct Eff_Items
 {
   bool bBg;           // (bool) Разрешение заполнять чёрный фон в эффекте: 1 = yes, 0 = no
@@ -152,6 +152,7 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
   ,{ 0, 1, 0, 1, 0, noise8_pal,       "Noise Pal" }
   ,{ 1, 1, 0, 1, 0, noise16_pal,      "Noise16 Pal" }
   ,{ 1, 1, 1, 1, 0, radiation,        "Radiation Pal" }
+  ,{ 1, 1, 0, 1, 0, noise16_pal_1,        "iNoise 16 Pal 1" }
   // Несколько эффектов для Типа Лампа
   
   // Далее список эффектов для Типа Матрица
@@ -387,6 +388,15 @@ void setCountAutodisable() {
   }
 }
 
+void new_friction() {
+        loadingFlag = true;           // Инитим настройки эффекта
+        if (db["toggle_pallchange"] == true) palChange();   // Рандомим поллитру
+        if (db["toggle_spark"] == true && db["toggle_sparkautochange"]) sparkChange();  // Рандомим искры, или чо там есть вообще
+        thisdir = thisdir * -1;              // random(0,1); //                       // Меняем направление движухи в эффекте
+        effectsTimer = millis();          // обнуляем таймер эффекта
+}
+
+
 void eff_tick() {
   if (db["toggleleds"] == true) {
     doBrightness();
@@ -405,11 +415,8 @@ void eff_tick() {
         db["selecteffect"] = dmode;
         db.update();
         Serial.print("Time to Change Effect: ");Serial.println(dmode);
-        loadingFlag = true;
-        if (db["toggle_pallchange"] == true) palChange();
-        if (db["toggle_spark"] == true && db["toggle_sparkautochange"]) sparkChange();
-        thisdir = thisdir * -1;              // random(0,1); //                       // Меняем направление
-        effectsTimer = millis();
+        new_friction();
+                
         Serial.print("getFreeHeap: "); Serial.println(ESP.getFreeHeap());
     }
 
@@ -424,6 +431,7 @@ void eff_tick() {
     if (!eff_work) {
         last_brightness--;
         eff_work = true;
+        new_friction();
         Serial.println("Wake UP");
     }
     

@@ -1327,7 +1327,7 @@ const TProgmemRGBGradientPalettePtr gGradientPalettes[] = {
 //    ForestColors_p,
 };
 
-const uint8_t gGradientPaletteNamesCount = 80;
+const uint8_t gGradientPaletteNamesCount = 79;
 
 String paletteNames[gGradientPaletteNamesCount] = {
   "Sunset_Real_gp",
@@ -1340,6 +1340,7 @@ String paletteNames[gGradientPaletteNamesCount] = {
   "es_pinksplash_08_gp",
   "Coral_reef_gp",
   "es_ocean_breeze_068_gp",
+  
   "es_pinksplash_07_gp",
   "es_vintage_01_gp",
   "departure_gp",
@@ -1350,6 +1351,7 @@ String paletteNames[gGradientPaletteNamesCount] = {
   "gr64_hult_gp",
   "GMT_drywet_gp",
   "ib_jul01_gp",
+  
   "es_vintage_57_gp",
   "ib15_gp",
   "Fuschia_7_gp",
@@ -1360,17 +1362,18 @@ String paletteNames[gGradientPaletteNamesCount] = {
   "Magenta_Evening_gp",
   "Pink_Purple_gp",
   "es_autumn_19_gp",
+  
   "BlacK_Blue_Magenta_White_gp",
   "BlacK_Magenta_Red_gp",
   "BlacK_Red_Magenta_Yellow_gp",
   "Blue_Cyan_Yellow_gp",
   "bhw1_28_gp"
-
     "dkbluered_gp",
     "Optimus_Prime_gp",
     "warmGrad_gp",
     "coldGrad_gp",
     "hotGrad_gp",
+    
     "pinkGrad_gp",
     "comfy_gp",
     "cyperpunk_gp",
@@ -1380,8 +1383,9 @@ String paletteNames[gGradientPaletteNamesCount] = {
     "blueSmoke_gp",
     "gummy_gp",
     "leo_gp",
-    "aurora_gp",
+//    "aurora_gp",
     "Beech_gp",
+    
     "Another_Sunset_gp",
     "fierce_ice_gp",
     "Tertiary_01_gp",
@@ -1392,6 +1396,7 @@ String paletteNames[gGradientPaletteNamesCount] = {
     "Sakura_gp",
     "Atlantica_gp",
     "C9_gp",
+    
     "C9_2_gp",
     "C9_new_gp",
     "temperature_gp",
@@ -1402,6 +1407,7 @@ String paletteNames[gGradientPaletteNamesCount] = {
     "toxy_reaf_gp",
     "fairy_reaf_gp",
     "semi_blue_gp",
+    
     "pink_candy_gp",
     "red_reaf_gp",
     "aqua_flash_gp",

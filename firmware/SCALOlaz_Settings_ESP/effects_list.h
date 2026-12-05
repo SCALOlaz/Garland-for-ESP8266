@@ -656,3 +656,35 @@ void radiation() {
   }
  
 }
+
+
+void noise16_pal_1() {                                                              // This is the heart of this program. Sure is short.
+  if (loadingFlag) {
+      clr();
+      if (loadingFlag==false){
+          scale = random(500, 1400);                             // the "zoom factor" for the noise
+          thatspeed = random(4, 20);
+          thatcutoff = random(2, 4);
+//          Serial.print("scale: ");Serial.println(scale);
+//          Serial.print("thatspeed: ");Serial.println(thatspeed);
+//          Serial.print("thatcutoff: ");Serial.println(thatcutoff);
+      }
+  }
+
+    for (uint16_t i = 0; i < (int)db["num_leds"]; i++) {
+      uint16_t shift_x = beatsin8(5);                           // the x position of the noise field swings @ 17 bpm
+      uint16_t shift_y = millis() / 100;                        // the y position becomes slowly incremented
+  
+      uint16_t real_x = (i + shift_x)*scale;                    // the x position of the noise field swings @ 17 bpm
+      uint16_t real_y = (i + shift_y)*scale;                    // the y position becomes slowly incremented
+      uint32_t real_z = millis() * thatspeed;                          // the z position becomes quickly incremented
+      
+      uint8_t noise = inoise16(real_x, real_y, real_z) >> 8;   // get the noise data and scale it down
+  
+      uint8_t index = sin8(noise*thatcutoff);                           // map LED color based on noise data
+
+      ledss[i] = ColorFromPalette(gCurrentPalette, index, noise, /*LINEARBLEND*/ currentBlending);   // With that value, look up the 8 bit colour palette value and assign it to the current LED.
+
+    }
+
+} // noise16_pal_1()
