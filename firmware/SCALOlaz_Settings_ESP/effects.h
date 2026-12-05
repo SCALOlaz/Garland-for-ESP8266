@@ -275,20 +275,6 @@ void doBrightness() {
 //      logger.print("Brightness: "); logger.print(br); logger.print(" = "); logger.print(last_brightness); logger.println("%");
     }
 }
-/*
-void get_LedPin(){
-    switch (db["ledpin"].toInt()) {
-      case 0: lLED_PIN = 1; break;
-      case 1: lLED_PIN = 2; break;
-      case 2: lLED_PIN = 3; break;
-      case 3: lLED_PIN = 4; break;
-      case 4: lLED_PIN = 5; break;
-      case 5: lLED_PIN = 6; break;
-      case 6: lLED_PIN = 7; break;
-      default: break;
-    }
-}
-*/
 void get_Order(){ // напролом  "RGB;RBG;GRB;GBR;BRG;BGR"
                   // Изучить: https://community.alexgyver.ru/threads/fastled-nastraivaem-piny-i-porjadok-cvetov-na-letu-ili-kak-rabotat-s-nasledovaniem-klassov-v-c.9732/
     int offs = 0;
@@ -296,7 +282,7 @@ void get_Order(){ // напролом  "RGB;RBG;GRB;GBR;BRG;BGR"
       offs = db["selectledoffset"].toInt();
       Serial.print("Led Offset: ");Serial.println(offs);
     }
-//    get_LedPin();
+
     Serial.print("Set RGB ORDER, ");
     switch (db["selectledorder"].toInt()) {
         case 0: FastLED.addLeds<WS2812B, LED_PIN, RGB>(ledss, offs, NUM_LEDS).setCorrection( TypicalLEDStrip ); Serial.println("LO: RGB"); break;
@@ -325,7 +311,6 @@ void eff_init() {
     FastLED.show();
     delay(5);
     FastLED.show();
-//    if (CURRENT_LIMIT > 0) FastLED.setMaxPowerInVoltsAndMilliamps(5, CURRENT_LIMIT);
     if (db["togglepower"].toBool()) {
         FastLED.setMaxPowerInVoltsAndMilliamps(5, (int)db["selectpower"]);
         Serial.print("MaxPower Set: ");Serial.println((int)db["selectpower"]);
