@@ -82,9 +82,11 @@ void db_init() {
   db.init("autodisandencicle", (bool)0);
   
   db.init("selecttheme", (uint8_t)4);
-
+  
+#ifdef useOTA
   db.init("toggleota", (bool)0);
-  db.init("select_otaenable", (uint8_t)5);
+  db.init("select_otaenable", (uint8_t)2);
+#endif
   
   db.init("type", (uint8_t)0);
   

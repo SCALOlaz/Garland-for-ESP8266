@@ -1,9 +1,12 @@
 #pragma once
-#define VER "3.63"
-#define NAME "Garland"
-#define URL "SCALOlaz/Garland-for-ESP8266/master/project.json"
-bool useOTA = true; // Использовать автопоиск новой прошивки или нет?
+//#define useOTA      // Использовать автопоиск новой прошивки или нет?
 
+#ifdef useOTA
+#define URL "SCALOlaz/Garland-for-ESP8266/master/project.json"
+#define URL_BIN "https://raw.githubusercontent.com/SCALOlaz/Garland-for-ESP8266/master/bin/SCALOlaz_Settings_ESP.ino.d1_mini.bin"
+#endif
+
+#define VER "3.63"
 String APNver = "APGarland ";   // Кастомим Имя Точки Доступа ЕСП
 
 // Все настройки находятся в "морде", подключитесь к точке доступа ЕСП, и настраивайте.

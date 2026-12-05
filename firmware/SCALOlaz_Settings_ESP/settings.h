@@ -33,9 +33,6 @@ const String settName() {
     return unique;
 }
 
-AutoOTA ota(VER, URL);
-bool ota_confirm = false;
-
 //SettingsAsync sett("Christmass Light " + vers, &db); // "Гирлянда"
 SettingsGyver sett("Christmass Light " + vers, &db); // "Гирлянда"
 //sets::Timer2 gentmr;
@@ -48,6 +45,9 @@ void init_tmr() {
 //    else gentmr.stop();
 }
 
+#ifdef useOTA
+bool ota_confirm = false;
+
 void get_ota_check() {
 //      ota.checkUpdate();
       Serial.println("Check OTA Start");
@@ -55,17 +55,18 @@ void get_ota_check() {
       Serial.print("Check OTA: ");
       String ver, notes;
       if (ota.checkUpdate(&ver, &notes)){
-        Serial.print(ver);
+        Serial.print((ver)?ver:"hz");
         Serial.print(", ");
-        Serial.print(notes);
+        Serial.print((notes)?notes:"hz");
         ota_ver = ver;
         ota_note = notes;
       } else {
-          Serial.print("ERROR");
+          Serial.print("ERROR: ");Serial.print((int)ota.getError());
       }
       Serial.println('.');
       Serial.println("Check OTA End");
 }
+#endif
 
 // билдер! Тут строится наше окно настроек
 static void build(sets::Builder& b) {
@@ -94,9 +95,7 @@ static void build(sets::Builder& b) {
                 b.endGroup();
             }
 
-        //    if (b.beginGroup(LANG(CUSTOMNAME)) ) {
                 b.Input(SH("unique_name"), LANG(CUSTOMNAMELEN));
-        //        b.endGroup(); }
    
             color_theme = db["selecttheme"];  // Костыль
             if (b.Select(SH("selecttheme"), LANG(COLORTHEME), "Gray;Red;Orange;Yellow;Green;Mint;Aqua;Blue;Violet;Pink", &color_theme)) {
@@ -221,8 +220,8 @@ static void build(sets::Builder& b) {
               b.Button(SH("restart"), "Restart ESP", sets::Colors::Red);
               b.endGroup();
             }
-            
-            if (useOTA && b.beginGroup("")) {
+#ifdef useOTA            
+            if (b.beginGroup("")) {
                 b.HTML("", R"(<style>.dialog label {padding-left: 5px;font-size: 16px;white-space: pre-line; }</style> )");
                 b.Switch(SH("toggleota"), LANG(AUTOOTA) );
                 b.Select(SH("select_otaenable"), LANG(AUTOOTATIME), otaline);
@@ -230,6 +229,7 @@ static void build(sets::Builder& b) {
                 b.Button(SH("getota"), LANG(SEARCHAUTOOTA), sets::Colors::Green);
                 b.endGroup();
             }
+#endif
 		    }
 /*
 //{ sets::GuestAccess g(b);
@@ -380,22 +380,31 @@ static void build(sets::Builder& b) {
     b.endGroup();
     }
 */
+
+#ifdef useOTA
       if (b.build.granted && b.Confirm("ota_update"_h) ) {
           ota_confirm = false;
           Serial.print("Confirmed: ");Serial.println((uint8_t)b.build.value);
           if (b.build.value.toBool()==true) {
-              Serial.println("OTA update! Wait please");
-             
+#if defined(ESP8266)
+              // На ESP8266 не хватает памяти длязагрузки прошивки, поэтому выведем 
+              // прямую ссылку на прошивку, мол - качай. И мануал, куда тыкнуть, чтобы
+              // обновить через файловое OTA 
+
+#else
          //     ota.updateNow();
               ota.update();
+              Serial.println("OTA update! Wait please");
               delay(2000);
               b.reload();
               ESP.restart();
+#endif
           } else {
               Serial.println("OTA canceled! Wait please");
               b.reload();
           }
       }
+#endif
     
   // можно узнать, было ли действие по виджету
     if (b.build.isAction()) {
@@ -532,10 +541,12 @@ static void build(sets::Builder& b) {
           setCountAutodisable();
           Serial.print("Change Autodisable time to: ");Serial.println(getTimedLine(arrayOffline[(uint8_t)b.build.value]));
           break;
+#ifdef useOTA
        case SH("getota"):
-          Serial.print("isAction Manual, ");
+          Serial.print("isAction Manual Check OTA, ");
           get_ota_check();
           break;
+#endif
     }
 
     logger.print("Turn widget: 0x");
@@ -576,10 +587,19 @@ void update(sets::Updater& u) {
   // примечание: при ручных изменениях в базе данных отправлять новые значения не нужно!
   // библиотека сделает это сама =)
   
+#ifdef useOTA
   if (ota.hasUpdate() && ota_confirm==false) {
-      u.update("ota_update"_h, "Your Version: " + vers + "\r\n New Version: v." + ota_ver + "\r\n Desc.: " + ota_note + "\r\n\r\n " + LANG(OTADONE));
+      Serial.println("update OTA Start");
+      u.update("ota_update"_h, "Your Version: " + vers + "\r\n New Version: v." + ota_ver + "\r\n Desc.: " + ota_note + "\r\n\r\n "
+#if defined(ESP8266)
+        + LANG(OTADESC1) + "<a link='"+URL_BIN+"'>LINK</a>" + LANG(OTADESC2)
+#else
+        + LANG(OTADONE)
+#endif
+      );
       ota_confirm = true;
   }
+#endif
 }
 
 

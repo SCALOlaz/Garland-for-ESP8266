@@ -10,7 +10,8 @@
 //#define FASTLED_INTERNAL
 //#define FASTLED_ALL_PINS_HARDWARE_SPI
 #define FASTLED_ALLOW_INTERRUPTS 0  // Эти два ключа должны помочь от мерцания первого диода
-#define FASTLED_INTERRUPT_RETRY_COUNT 2
+//#define FASTLED_INTERRUPT_RETRY_COUNT 2
+
 #include "FastLED.h"
 /*
 enum EOrder {
@@ -22,7 +23,7 @@ enum EOrder {
   BGR=0210
 };
 */
-constexpr int OFL_SIZE = 17;  // Count of Offline Size
+constexpr int OFL_SIZE = 13;  // Count of Offline Size
 int arrayOffline[OFL_SIZE] =
 {
    15           // 15 секунд
@@ -35,18 +36,13 @@ int arrayOffline[OFL_SIZE] =
 ,  60*(4*60)    // 4 ч
 ,  60*(5*60)    // 5 ч
 ,  60*360       // 6 часов
-,  60*(7*60)    // 7 ч
-,  60*(8*60)    // 8 ч
-,  60*(9*60)    // 9 ч
 ,  60*(10*60)   // 10 ч
-,  60*(11*60)   // 11 ч
 ,  60*(12*60)   // 12 часов
-//,  60*(18*60)   // 18 ч
 ,  60*(24*60)   // 24 часа
-//,  60*(36*60)   // 36 ч
 };
 
-constexpr int OTA_SIZE = 7;  // Count of Offline Size
+#ifdef useOTA
+constexpr int OTA_SIZE = 6;  // Count of Offline Size
 int arrayOta[OTA_SIZE] =
 {
    60           // 1 минута
@@ -55,8 +51,8 @@ int arrayOta[OTA_SIZE] =
 ,  60*((24*60)*3.5)   // половина недели
 ,  60*((24*60)*7)   // 1 неделя
 ,  60*((24*60)*14)  // 2 недели
-,  60*((24*60)*28)  // 4 недели
 };
+#endif
 
 #include "util.h"
 struct CRGB ledss[NUM_LEDS<1000 ? NUM_LEDS : 1000];  //(NUM_LEDS>900)?NUM_LEDS:900];
@@ -252,6 +248,7 @@ void offline_list() {  // Соберём строку из массива имё
   if (ofl != "") offline = ofl;  // Если собралась не пустая строка, передаём её в общее дело
 }
 
+#ifdef useOTA
 String otaline = "1 min;30 min";  // Default Array
 
 void otaline_list() {  // Соберём строку из массива имён.
@@ -263,7 +260,7 @@ void otaline_list() {  // Соберём строку из массива имё
   }
   if (otaa != "") otaline = otaa;  // Если собралась не пустая строка, передаём её в общее дело
 }
-
+#endif
 
 void doBrightness() {
     if ((int)db["brightness"]>(int)db["maxbrightness"]) db["brightness"]=(int)db["maxbrightness"];
@@ -348,8 +345,9 @@ void eff_init() {
     Serial.print("Palette Set to: ");Serial.println(gCurrentPaletteNumber);
 
     offline_list();
+#ifdef useOTA      
     otaline_list();
-   
+#endif
 }
 
 void palChange() {

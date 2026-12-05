@@ -6,21 +6,23 @@
 #include "config.h"
 #include "db.h"
 
+#ifdef useOTA
 #include <AutoOTA.h>
-extern AutoOTA ota;
+//extern AutoOTA ota;
+AutoOTA ota(VER, URL);
+uint32_t otaTimer;  // = millis();;
+String ota_ver = "";
+String ota_note = "";
+#endif
 
 #include <DBConnector.h>
 DBConnector wifi(&db, db["wifi_ssid"], db["wifi_pass"]/*, APName.c_str();*/);
 
 bool eff_work = db["toggleleds"];
-String ota_ver = "";
-String ota_note = "";
 
 #include "util.h"
 #include "lang.h"
 #include "wifi.h"
-
-uint32_t otaTimer;  // = millis();;
 
 //#include "util.h"
 #include "effects.h"
@@ -29,7 +31,7 @@ uint32_t otaTimer;  // = millis();;
 
 
 void setup() {
-  delay(1000);    // power-up safety delay
+  delay(200);    // power-up safety delay
   Serial.begin(115200);
   Serial.println("");
   // инициализация базы данных начальными значениями
@@ -116,17 +118,25 @@ void loop() {
   // тикер, вызывать в лупе
   eff_tick(); // рисуем эффекты на ленте/гирлянде
   sett.tick();  // рисуем вебморду
-  ota.tick();
+#ifdef useOTA
+  if (ota.tick()) {
+        Serial.println((int)ota.getError());
+    }
+#endif
   wifi.tick();  // слушаем вифи (хотя нафига мы слушаем, непонятно, у нас другой метод подключения)
   if (rheap==false) {
       Serial.print("getFreeHeap: "); Serial.println(ESP.getFreeHeap());
       rheap = true;
   }
-  if (useOTA && db["toggleota"]== true) ota_check();
+#ifdef useOTA
+  if (db["toggleota"]== true) ota_check();
+#endif
 }
 
+#ifdef useOTA
 void ota_check() {
   if (millis() - otaTimer > (int)arrayOta[db["select_otaenable"]]*1000 /*(24ul * 60 * 60 * 1000)*/ ) {
       get_ota_check();
   }
 }
+#endif
