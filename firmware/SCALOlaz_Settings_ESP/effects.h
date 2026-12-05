@@ -104,6 +104,7 @@ bool gotreload = 0;
 #include "util.h"
 #include "effects_list.h"
 
+bool we_use_scale = 0;
 
 // залить все
 void fillAll(CRGB color) {
@@ -126,7 +127,7 @@ struct Eff_Items
   bool bCand;         // (bool) Разрешение рисовать свечи в эффекте: 1 = yes, 0 = no
   bool bOver;         // (bool) Разрешить эффект, если диодов больше 256 (конфликты шумов фастледа)
   bool bPal;          // (bool) Эффект умеет в !поллитры!
-  uint8_t iType;      // (byte) Спец.знак, для какого типа системы данный эффект, 100 - любой, 0 - гирлянда, 1 - матрица, 2 - лампа
+  bool bScale;        // (bool) Эффект поддерживает масштабирование 
   void (*func)();     // (void) Адрес функции эффекта на выполнение  
   String sName;       // (String) Отображаемое название эффекта
 };
@@ -141,7 +142,7 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
   ,{ 1, 1, 1, 0, 0, blendwave,        "Blend Wave" }
   ,{ 1, 1, 1, 1, 0, bigcandle,        "Big Candle" }
   ,{ 1, 1, 1, 1, 0, plasma,           "Plasma FX Pal" }
-  ,{ 1, 1, 1, 1, 0, colorwaves,       "Color Waves Pal" }
+  ,{ 1, 1, 1, 1, 1, colorwaves,       "Color Waves Pal" }
   ,{ 1, 1, 1, 1, 0, two_sin,          "Two Sin Pal" }
   ,{ 1, 1, 1, 1, 0, three_sin_pal,    "Three Sin Pal" }
   ,{ 0, 1, 1, 1, 0, confetti_pal,     "Confetti Pal" } 
@@ -149,10 +150,10 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
   ,{ 0, 1, 0, 1, 0, juggle_pal,       "Juggle Pal" }
   ,{ 1, 0, 1, 1, 0, matrix_pal,       "Matrix Pal" }
   ,{ 1, 1, 1, 1, 0, one_sin_pal,      "One Sin Pal" }
-  ,{ 0, 1, 0, 1, 0, noise8_pal,       "Noise Pal" }
+  ,{ 0, 1, 0, 1, 1, noise8_pal,       "Noise8 Pal" }
   ,{ 1, 1, 0, 1, 0, noise16_pal,      "Noise16 Pal" }
   ,{ 1, 1, 1, 1, 0, radiation,        "Radiation Pal" }
-  ,{ 1, 1, 0, 1, 0, noise16_pal_1,        "iNoise 16 Pal 1" }
+  ,{ 1, 1, 0, 1, 1, noise16_pal_1,        "iNoise 16 Pal 1" }
   // Несколько эффектов для Типа Лампа
   
   // Далее список эффектов для Типа Матрица
@@ -180,14 +181,15 @@ void eff_list(uint8_t tp) {  // Соберём строку из массива 
   swg.clear();
   EFLLen = 0;
   for (int i = 0; i < EF_SIZE; i++) {
-    if ( arrEff[i].iType == tp || arrEff[i].iType == 100 ) {
+//    if ( arrEff[i].iType == tp || arrEff[i].iType == 100 ) {
         swh += arrEff[i].sName;
 //        Serial.println(arrEff[i].sName);
         if (arrEff[i].bOver == 0) swh += " 💊";
         if (arrEff[i].bPal == 0) swh += " 💢";
+        if (arrEff[i].bScale == 1) swh += " 🔎";
         if (i < (EF_SIZE - 1) && EF_SIZE > 1) swh += ";";
         EFLLen++;
-      }
+//      }
   }
   if (swh != "") swg = swh; else swg = (String) "No effects";  // Если собралась не пустая строка, передаём её в общее дел
   if (swh == "") db["selecteffect"] = 0;
@@ -393,7 +395,18 @@ void new_friction() {
         if (db["toggle_pallchange"] == true) palChange();   // Рандомим поллитру
         if (db["toggle_spark"] == true && db["toggle_sparkautochange"]) sparkChange();  // Рандомим искры, или чо там есть вообще
         thisdir = thisdir * -1;              // random(0,1); //                       // Меняем направление движухи в эффекте
+        Serial.println("... Change Direction");
         effectsTimer = millis();          // обнуляем таймер эффекта
+        
+        if ((bool)arrEff[db["selecteffect"]].bScale == 1) {
+            we_use_scale = 1;
+            gotreload = true;
+            Serial.println("... EFFECT use SCALE");
+        } else {
+            we_use_scale = 0;
+            gotreload = true;
+            Serial.println("... EFFECT Do NOT use SCALE");
+        }
 }
 
 
@@ -412,6 +425,7 @@ void eff_tick() {
         ) {
             dmode = random(0, EF_SIZE);
           }
+
         db["selecteffect"] = dmode;
         db.update();
         Serial.print("Time to Change Effect: ");Serial.println(dmode);
@@ -457,7 +471,8 @@ void eff_tick() {
               }
             db["selecteffect"] = dmode;
             db.update();
-            Serial.print("Ooooops! Effect bOver Detected! New generation ! : "); Serial.println(dmode);       
+            Serial.print("Ooooops! Effect bOver Detected! New generation ! : "); Serial.println(dmode);
+            new_friction();
         }
         
         (*arrEff[(uint8_t)db["selecteffect"]].func)();          // рисуем выбранный ЭФФЕКТ

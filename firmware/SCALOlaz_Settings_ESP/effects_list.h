@@ -374,7 +374,8 @@ void colorwaves() {
       bri8 += (255 - brightdepth);
       uint8_t index = hue8;
       //index = triwave8( index);
-      index = scale8(index, 240);
+//      index = scale8(index, 240);
+      index = (int)db["scale"];
       CRGB newcolor = ColorFromPalette(gCurrentPalette, index, bri8);
 
       if (thisdir == 1) {       //направление
@@ -522,10 +523,11 @@ void noise8_pal() {
       if (loadingFlag==false){
           dist = random(100, 12345);
           scale = random(9, 35);
+          db["scale"] = scale;
       }
   }
     for (uint16_t i = 0; i < (int)db["num_leds"]; i++) {  // Just ONE loop to fill up the LED array as all of the pixels change.
-      uint16_t index = inoise8(i * scale, dist + i * scale) % 255; // Get a value from the noise function. I'm using both x and y axis.
+      uint16_t index = inoise8(i * (int)db["scale"], dist + i * (int)db["scale"]) % 255; // Get a value from the noise function. I'm using both x and y axis.
       ledss[i] = ColorFromPalette(gCurrentPalette, index, 255, currentBlending); // With that value, look up the 8 bit colour palette value and assign it to the current LED.
     }
 
@@ -663,6 +665,7 @@ void noise16_pal_1() {                                                          
       clr();
       if (loadingFlag==false){
           scale = random(500, 1400);                             // the "zoom factor" for the noise
+          db["scale"] = scale;
           thatspeed = random(4, 20);
           thatcutoff = random(2, 4);
 //          Serial.print("scale: ");Serial.println(scale);
@@ -675,8 +678,8 @@ void noise16_pal_1() {                                                          
       uint16_t shift_x = beatsin8(5);                           // the x position of the noise field swings @ 17 bpm
       uint16_t shift_y = millis() / 100;                        // the y position becomes slowly incremented
   
-      uint16_t real_x = (i + shift_x)*scale;                    // the x position of the noise field swings @ 17 bpm
-      uint16_t real_y = (i + shift_y)*scale;                    // the y position becomes slowly incremented
+      uint16_t real_x = (i + shift_x) * (int)db["scale"];                    // the x position of the noise field swings @ 17 bpm
+      uint16_t real_y = (i + shift_y) * (int)db["scale"];                    // the y position becomes slowly incremented
       uint32_t real_z = millis() * thatspeed;                          // the z position becomes quickly incremented
       
       uint8_t noise = inoise16(real_x, real_y, real_z) >> 8;   // get the noise data and scale it down

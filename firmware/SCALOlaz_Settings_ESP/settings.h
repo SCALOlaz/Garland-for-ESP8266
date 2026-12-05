@@ -352,7 +352,9 @@ static void build(sets::Builder& b) {
         if (db["toggle_autochange"]) {
             b.Slider(SH("eff_interval"), LANG(EFFECTSINTERVAL), 5, 200, 5, LANG(TIME_S));
         }
+        if (we_use_scale == 1) b.Slider(SH("scale"), LANG(TSCALE), 300, 1800, 50);
 
+        
         b.endGroup();  // НЕ ЗАБЫВАЕМ ЗАВЕРШИТЬ ГРУППУ
     }
     
@@ -462,11 +464,8 @@ static void build(sets::Builder& b) {
       case SH("selecteffect"):
           db["toggle_autochange"] = false;
           Serial.print("Change effect to: ");Serial.println((uint8_t)b.build.value);
-          if (db["toggle_pallchange"]) palChange();
-          if (db["toggle_spark"] && db["toggle_sparkautochange"]) sparkChange();
-          thisdir = thisdir * -1; // random(0,1);
-          db.update();
-          loadingFlag = true;          
+           db.update();  
+           new_friction();      
           b.reload();
           break;
       case SH("selectpalette"):
@@ -489,6 +488,10 @@ static void build(sets::Builder& b) {
       case SH("eff_speed"):
           db.update();
           Serial.println("Change speed");
+          break;
+      case SH("scale"):
+          db.update();
+//          Serial.println("Change scale size");
           break;
       case SH("toggleleds"):
           db.update();
