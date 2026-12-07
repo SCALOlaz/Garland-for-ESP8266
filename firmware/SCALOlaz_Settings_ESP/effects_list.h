@@ -167,10 +167,8 @@ void rainbow_loft() {
     }
   }
   for (byte i = 0; i < (int)db["num_leds"]/2; i++) {
- //   ledss[i] = CHSV((byte)(hue + i * float(255 / ((int)db["num_leds"]/2) )), 255, 255);
     ledss[i]  = ColorFromPalette(gCurrentPalette, (byte)(hue + i * float(255 / ((int)db["num_leds"]/2) )), 255, currentBlending);
     int j = (int)db["num_leds"] - i - 1;
- //   ledss[j] = CHSV((byte)(hue + ((int)db["num_leds"] + i) * float(255 / ((int)db["num_leds"]/2) )), 255, 255);
     ledss[j] = ColorFromPalette(gCurrentPalette, (byte)(hue + ((int)db["num_leds"] + i) * float(255 / ((int)db["num_leds"]/2) )), 255, currentBlending);
   }
 }
@@ -197,9 +195,7 @@ void sinelon() {
   }
   fadeToBlackBy(ledss, (int)db["num_leds"], 5);
   byte pos = beatsin16(13, 0, (int)db["num_leds"] - 2);
-//  ledss[pos] += CHSV((byte)(hue + pos * float(255 / ((int)db["num_leds"]/2) )), 255, 255);
   ledss[pos] += ColorFromPalette(gCurrentPalette, (byte)(hue + pos * float(255 / ((int)db["num_leds"]/2) )), 255, currentBlending);
-//  ledss[pos+1] += CHSV((byte)(hue + pos * float(255 / ((int)db["num_leds"]/2) )), 255, 255);
   ledss[pos+1] += ColorFromPalette(gCurrentPalette, (byte)(hue + pos * float(255 / ((int)db["num_leds"]/2) )), 255, currentBlending);
 }
 
@@ -659,14 +655,13 @@ void radiation() {
  
 }
 
-
-void noise16_pal_1() {                                                              // This is the heart of this program. Sure is short.
+void inoise16_pal_1() {                                                              // This is the heart of this program. Sure is short.
   if (loadingFlag) {
       clr();
       if (loadingFlag==false){
           scale = random(500, 1400);                             // the "zoom factor" for the noise
           db["scale"] = scale;
-          thatspeed = random(4, 20);
+          thatspeed = random(2000, 4000);
           thatcutoff = random(2, 4);
 //          Serial.print("scale: ");Serial.println(scale);
 //          Serial.print("thatspeed: ");Serial.println(thatspeed);
@@ -691,3 +686,50 @@ void noise16_pal_1() {                                                          
     }
 
 } // noise16_pal_1()
+
+void ripple() {                                                              // This is the heart of this program. Sure is short.
+  if (loadingFlag) {
+      clr();
+      if (loadingFlag==false){
+          scale = random(500, 1400);                             // the "zoom factor" for the noise
+          db["scale"] = scale;
+      }
+  }
+
+  static uint8_t colour;                          // Ripple colour is based on samples.
+  static uint16_t center = 0;                     // Center of current ripple.
+  static int8_t step = -1;
+  static uint16_t offs = random(1, ((int)db["num_leds"]/3));
+  
+  fadeToBlackBy(ledss, (int)db["num_leds"], 24);              // Fade the strand, where 1 = slow, 255 = fast
+
+ switch (step) {
+
+    case -1:                                                                    // Initialize ripple variables. By Andrew Tuline.
+      center = random((int)db["num_leds"]);
+      colour = random8();                                                       // More peaks/s = higher the hue colour.
+      step = 0;
+      break;
+
+    case 0:
+      ledss[random((int)db["num_leds"])] += ColorFromPalette(gCurrentPalette, colour+millis(), 255, currentBlending); // Display the first pixel of the ripple.
+      step ++;
+      break;
+    case 8:
+      ledss[random((int)db["num_leds"])] += ColorFromPalette(gCurrentPalette, colour+millis(), 255, currentBlending); // Display the first pixel of the ripple.
+      step ++;
+      break;
+      
+    case 16:                                                              // At the end of the ripples.
+      step = -1;
+      break;
+
+    default:                                                                    // Middle of the ripples.
+      ledss[(center + offs + step + (int)db["num_leds"]) % (int)db["num_leds"]] += ColorFromPalette(gCurrentPalette, colour+millis(), 255/step*2, currentBlending);  // A spreading and fading pattern up the strand.
+      ledss[(center - offs - step + (int)db["num_leds"]) % (int)db["num_leds"]] += ColorFromPalette(gCurrentPalette, colour+millis(), 255/step*2, currentBlending);  // A spreading and fading pattern down the strand.
+      step ++;                                                                  // Next step.
+      break;  
+      
+  } // switch step
+
+} // ripple()

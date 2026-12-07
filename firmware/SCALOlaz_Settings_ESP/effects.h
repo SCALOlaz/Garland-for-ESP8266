@@ -120,7 +120,7 @@ uint32_t getPixColor(int thisPixel) {
 }
 
 
-constexpr int EF_SIZE = 21;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_SIZE = 22;  // Кол-во записей массива эффектов. НЕ забываем считать
 struct Eff_Items
 {
   bool bBg;           // (bool) Разрешение заполнять чёрный фон в эффекте: 1 = yes, 0 = no
@@ -152,8 +152,9 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
   ,{ 1, 1, 1, 1, 0, one_sin_pal,      "One Sin Pal" }
   ,{ 0, 1, 0, 1, 1, noise8_pal,       "Noise8 Pal" }
   ,{ 1, 1, 0, 1, 0, noise16_pal,      "Noise16 Pal" }
+  ,{ 1, 1, 0, 1, 1, inoise16_pal_1,    "iNoise 16 Pal 1" }
   ,{ 1, 1, 1, 1, 0, radiation,        "Radiation Pal" }
-  ,{ 1, 1, 0, 1, 1, noise16_pal_1,        "iNoise 16 Pal 1" }
+  ,{ 1, 1, 1, 1, 0, ripple,           "Ripple Pal" }
   // Несколько эффектов для Типа Лампа
   
   // Далее список эффектов для Типа Матрица
@@ -482,7 +483,7 @@ void eff_tick() {
     if (showFlag) {
 //      FastLED.clear();
       FastLED.show();
-      delay(5);
+      delay(10);
       FastLED.show();
     }
   } else {    
@@ -492,9 +493,9 @@ void eff_tick() {
         FastLED.setBrightness(0);
 
         FastLED.show();
-        delay(5);
+        delay(10);
         FastLED.show();
-        delay(5);
+        delay(10);
         eff_work = false;
         Serial.println("Shut UP");
     }

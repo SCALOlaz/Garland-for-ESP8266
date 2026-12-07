@@ -348,12 +348,12 @@ static void build(sets::Builder& b) {
         b.Select(SH("selecteffect"), LANG(EFFECTLIST) + a_lm +":", swg);
         b.Label("palettename2"_h, LANG(PALLNAME) + ":", (String)paletteNames[gCurrentPaletteNumber], sets::Colors::Green);
         b.Slider(SH("eff_speed"), LANG(EFFECTSPEED), 20, 180, 5, LANG(TIME_MS));
+        if (we_use_scale == 1) b.Slider(SH("scale"), LANG(TSCALE), 200, 1800, 50);
+            
         if (b.Switch(SH("toggle_autochange"), LANG(EFFECTSACHANGE) )) b.reload();
         if (db["toggle_autochange"]) {
             b.Slider(SH("eff_interval"), LANG(EFFECTSINTERVAL), 5, 200, 5, LANG(TIME_S));
         }
-        if (we_use_scale == 1) b.Slider(SH("scale"), LANG(TSCALE), 300, 1800, 50);
-
         
         b.endGroup();  // НЕ ЗАБЫВАЕМ ЗАВЕРШИТЬ ГРУППУ
     }
@@ -565,7 +565,7 @@ void update(sets::Updater& u) {
         gotreload=false;      
     }
 //  u.update("palettename"_h, (String)paletteNames[gCurrentPaletteNumber]);
-  u.update("palettename2"_h, "(" + (String)gCurrentPaletteNumber + ") " + (String)paletteNames[gCurrentPaletteNumber]);
+  u.update("palettename2"_h, /*"(" + (String)gCurrentPaletteNumber + ") " + */(String)paletteNames[gCurrentPaletteNumber]);
 //  u.update(SH("selecteffect"), (int)dmode );  // Принудительно апаем виджет! В новых версиях Settings это починено.
   u.update(SH("logger"), logger);
   

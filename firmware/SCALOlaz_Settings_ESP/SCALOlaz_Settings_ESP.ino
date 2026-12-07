@@ -31,7 +31,7 @@ bool eff_work = db["toggleleds"];
 
 
 void setup() {
-  delay(200);    // power-up safety delay
+  delay(600);    // power-up safety delay
   Serial.begin(115200);
   Serial.println("");
   // инициализация базы данных начальными значениями
