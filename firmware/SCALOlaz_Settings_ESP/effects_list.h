@@ -91,6 +91,30 @@ void addsparkler(uint8_t nut)       //Бенгальский огонь
 //  }
 }
 
+void lineit() {                                                                 // Send the pixels one or the other direction down the line.
+  
+  if (thisdir == -1) {
+    for (int i = (int)db["num_leds"]-1; i >0 ; i-- ) ledss[i] = ledss[i-1];
+  } else {
+    for (int i = 0; i < (int)db["num_leds"]-1 ; i++ ) ledss[i] = ledss[i+1];
+  }
+  
+} // lineit()
+
+
+
+void waveit() {                                                                 // Shifting pixels from the center to the left and right.
+  
+  for (int i = (int)db["num_leds"] - 1; i > (int)db["num_leds"]/2; i--) {                             // Move to the right.
+    ledss[i] = ledss[i - 1];
+  }
+
+  for (int i = 0; i < (int)db["num_leds"]/2; i++) {                                        // Move to the left.
+    ledss[i] = ledss[i + 1];
+  }
+  
+} // waveit()
+
 ///////////////////////////////////////////////////////////////
 
 

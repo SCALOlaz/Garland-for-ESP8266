@@ -483,7 +483,7 @@ void eff_tick() {
     if (showFlag) {
 //      FastLED.clear();
       FastLED.show();
-      delay(10);
+      delay(5);
       FastLED.show();
     }
   } else {    
@@ -493,9 +493,8 @@ void eff_tick() {
         FastLED.setBrightness(0);
 
         FastLED.show();
-        delay(10);
+        delay(5);
         FastLED.show();
-        delay(10);
         eff_work = false;
         Serial.println("Shut UP");
     }

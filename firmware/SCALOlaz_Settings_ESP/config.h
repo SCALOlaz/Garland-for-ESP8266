@@ -14,7 +14,7 @@ String APNver = "APGarland ";   // Кастомим Имя Точки Досту
 
 // ========== Лента ==========
 
-#define LED_PIN D1            // пин ESP8266, куда подключена лента ws2812b или гирлянда ws2812b
+#define LED_PIN D5            // пин ESP8266, куда подключена лента ws2812b или гирлянда ws2812b
 //int lLED_PIN = 4;
 
 #define LED_BRIGHTNESS 30     // стартовая яркость (0-255)
