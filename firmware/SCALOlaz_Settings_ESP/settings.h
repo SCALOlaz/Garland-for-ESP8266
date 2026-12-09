@@ -13,6 +13,14 @@ String a_ln = " (" + (String)(gGradientPaletteCount-1) + ")";
 uint8_t tab = db["type"]; // 
 //uint8_t lpin = db["ledpin"];  //
 
+constexpr int PACK_SIZE = 3;  // Count of Offline Size
+int arrayPackSize[PACK_SIZE] =
+{
+  512
+, 1024
+, 2048
+};
+
 uint8_t color_theme = db["selecttheme"];   // Тема морды
               const sets::Colors colors[] = {
                 sets::Colors::Gray,
@@ -110,7 +118,7 @@ static void build(sets::Builder& b) {
             if (b.beginGroup(LANG(SYSPARAM))) {
                 b.HTML("", R"(<style>.widget { padding: 3px 10px; }.tab { border-radius: 9px 9px 0 0;box-shadow: inset 0 3px 5px var(--shadow);text-align: center;width: 100%; }</style> )");
                 tab = db["type"]; // Костыль
-                if (b.Tabs(SH("type"), "Garland;Just Lamp" /*LANG(SYSPARAMLIST)*/, &tab)) {
+                if (b.Tabs(SH("type"), "Garland;Lamp or Matrix" /*LANG(SYSPARAMLIST)*/, &tab)) {
                     db["type"] = (uint8_t)tab;
                     Serial.print("Widget Tab Change Type to: ");Serial.println((uint8_t)db["type"]);
                 //    eff_list(db["type"]); // пересобираем список эффектов
@@ -125,22 +133,22 @@ static void build(sets::Builder& b) {
                 }
                 tab = db["type"]; // Костыль есчо раз
                       
-                if (tab == 0 || tab == 1) {
+                if (tab == 0) {
                     b.Slider(SH("num_leds"), LANG(MAXLEDS) + a_ll, 1, NUM_LEDS, 1, "");
                 } 
-                if (tab == 2) {
+                if (tab == 1) {
                   if (b.beginRow("", sets::DivType::Block)) {    // Line, Block, Default 
-                    b.Input( " Ширина:" ); 
-                    b.Input( " Высота:" ); 
+                    b.Input( SH("width"), " Ширина:" ); 
+                    b.Input( SH("height"), " Высота:" ); 
                   b.endRow(); }
-                    b.Select( "Метод раскладки:", "Змейка;Зиг-Заг" );
-                    b.Select( "Точка подключения:", "Слева внизу;Справа внизу;Справа вверху;Слева вверху" );
+                    b.Select( SH("stripdir"), "Метод раскладки:", "Змейка;Зиг-Заг" );
+                    b.Select( SH("conangle"), "Точка подключения:", "Слева внизу;Справа внизу;Справа вверху;Слева вверху" );
                 //    b.Input( "Текзт, бегающий по матрасу:" );
                 //    b.Switch( "Рисовать время" );
                 //    b.Button( "какая-то кнопка например" );               
-                } else if (tab == 1) {
-                    b.Input( "какой-то инпут допустим" );
-                }
+                }// else if (tab == 1) {
+                 //   b.Input( "какой-то инпут допустим" );
+                //}
                 
                 b.endGroup();
             }  
@@ -207,10 +215,11 @@ static void build(sets::Builder& b) {
             
                 if (b.beginMenu("* TimeOut's")) {
                     if (b.beginGroup("")) {
+                        b.Select(SH("packsize"), "Packet Size:", "512 B;1024 B;2048 B");
                         b.Slider(SH("timeoutsel"), "Select TimeOut  (* 100)", 0, 1000, 50, " ms.");
                         b.Slider(SH("timeoutreq"), "Request TimeOut (* 2000)", 500, 3000, 100, " ms.");
                         b.Slider(SH("timeoutupd"), "Update TimeOut (* 2500)", 500, 3000, 100, " ms.");
-						            //b.Slider(SH("timeoutpin"), "Ping TimeOut (* 2500)", 500, 3000, 100, " ms.");
+						       //     b.Slider(SH("timeoutpin"), "Ping TimeOut (* 2500)", 500, 3000, 100, " ms.");
                         b.endGroup();
                     }
                     b.endMenu();
@@ -608,6 +617,7 @@ void update(sets::Updater& u) {
 
 void sett_init() {
   sett.begin();
+  sett.setPacketSize(arrayPackSize[db["packsize"]]); // Размер пакета, которым швыряемся туда-сюда. Дефолт 1024
 //  sett.config.theme = colors[color_theme];
   sett.config.theme = colors[(uint8_t)db["selecttheme"]];
   Serial.print("Set Color Theme to: ");Serial.println((uint8_t)db["selecttheme"]);
@@ -624,15 +634,13 @@ void sett_init() {
     sett.config.requestTout = db["timeoutreq"];
     sett.config.sliderTout = db["timeoutsel"]?db["timeoutsel"]:200;
     sett.config.updateTout = db["timeoutupd"];
-	  //sett.config.updatePing = db["timeoutpin"];
+//	  sett.config.updatePing = db["timeoutpin"];
 
   sett.setTitle(settName());
   sett.setVersion(vers.c_str()); // vers
   sett.setProjectInfo(LANG(MAINPAGE).c_str(), "https://github.com/SCALOlaz/Garland-for-ESP8266/tree/master");
   setCountAutodisable();
   setCountAutoenable();
-  sett.setPacketSize(2048); // Размер пакета, которым швыряемся туда-сюда. Дефолт 1024
-
 }
 
 void sett_tick() {

@@ -67,7 +67,9 @@ void db_init() {
   
   db.init("selecteffect", (uint8_t)0);  
   db.init("selectpalette", (uint8_t)0);
-  
+
+  // System parameters
+  db.init("packsize", (uint8_t)1);
   db.init("timeoutsel", (int)400);
   db.init("timeoutreq", (int)3000);
   db.init("timeoutupd", (int)1000);
@@ -91,6 +93,12 @@ void db_init() {
 #endif
   
   db.init("type", (uint8_t)0);
+  
+  // Для Матрасни параметры
+  db.init("width", (uint8_t)16);    // Width
+  db.init("height", (uint8_t)16);   // Height
+  db.init("conangle", (uint8_t)0);  // Connection Angle
+  db.init("stripdir", (uint8_t)0);  // Strip Direction
   
 //  db.init("logger", "");
   
