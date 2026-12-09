@@ -174,11 +174,11 @@ static void build(sets::Builder& b) {
            //     b.Slider(SH("num_leds"), LANG(MAXLEDS) + a_ll, 1, NUM_LEDS, 1, "");
                 // LEDOFFSET
                 b.Slider(SH("maxbrightness"), LANG(MAXBRIGHTNESS), 20, 100, 1, " %");
-            //    if (b.beginRow("")) {
-            //        b.Switch(SH("toggleoffset"), "" );
-            //        b.Slider(SH("selectledoffset"), LANG(LEDOFFSET), 1, 10, 1, "");
-            //        b.endRow();
-            //    }
+                if (b.beginRow("")) {
+                    b.Switch(SH("toggleoffset"), "" );
+                    b.Slider(SH("selectledoffset"), LANG(LEDOFFSET), 0, 50, 1, "");
+                    b.endRow();
+                }
                 if (b.beginRow("")) {
                     b.Switch(SH("togglepower"), "" );
                     b.Slider(SH("selectpower"), LANG(LEDPOWER), 500, 8000, 500, " mA");

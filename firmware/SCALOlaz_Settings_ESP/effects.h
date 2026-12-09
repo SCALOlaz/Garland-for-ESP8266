@@ -7,10 +7,10 @@
 #pragma once
 #include "config.h"
 
-//#define FASTLED_INTERNAL
-//#define FASTLED_ALL_PINS_HARDWARE_SPI
+#define FASTLED_INTERNAL
+#define FASTLED_ALL_PINS_HARDWARE_SPI
 #define FASTLED_ALLOW_INTERRUPTS 0  // Эти два ключа должны помочь от мерцания первого диода
-//#define FASTLED_INTERRUPT_RETRY_COUNT 2
+#define FASTLED_INTERRUPT_RETRY_COUNT 2
 
 #include "FastLED.h"
 /*
@@ -490,10 +490,11 @@ void eff_tick() {
     if (eff_work) {
         FastLED.clear();
         FastLED.clearData();   
-        FastLED.setBrightness(0);
+        FastLED.setBrightness(1);
 
         FastLED.show();
         delay(5);
+        FastLED.setBrightness(0);
         FastLED.show();
         eff_work = false;
         Serial.println("Shut UP");
