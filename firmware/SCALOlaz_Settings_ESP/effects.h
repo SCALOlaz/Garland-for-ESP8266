@@ -195,7 +195,7 @@ void eff_list(uint8_t tp) {  // Соберём строку из массива 
   if (swh != "") swg = swh; else swg = (String) "No effects";  // Если собралась не пустая строка, передаём её в общее дел
   if (swh == "") db["selecteffect"] = 0;
 //  a_lm = " (" + (String)EFLLen + ")";   // Кол-во эффектов для режима
-  Serial.println("Effect List Create Complete: "); Serial.println(swg);
+  Serial.println("Effect List Create Complete "); //Serial.println(swg);
 }
 
 String palwg = "Not Defined";  // Default Array of Palettes
@@ -434,6 +434,7 @@ void eff_tick() {
         last_brightness--;
         eff_work = true;
         new_friction();
+        doBrightness();
         Serial.println("Wake UP");
     }
     
@@ -496,6 +497,7 @@ void eff_tick() {
         delay(5);
         FastLED.setBrightness(0);
         FastLED.show();
+        last_brightness--;
         eff_work = false;
         Serial.println("Shut UP");
     }
