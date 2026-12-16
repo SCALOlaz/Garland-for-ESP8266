@@ -65,7 +65,8 @@ void db_init() {
   db.init("glitter_chance", (int)20);
   db.init("glitter_color", 0xffffff);  
   
-  db.init("selecteffect", (uint8_t)0);  
+  db.init("selecteffect", (uint8_t)0);    // for Garland
+  db.init("selecteffect_m", (uint8_t)0);  // for Matrix or Lamp
   db.init("selectpalette", (uint8_t)0);
 
   // System parameters

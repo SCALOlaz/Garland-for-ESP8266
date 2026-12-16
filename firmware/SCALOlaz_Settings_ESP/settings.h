@@ -354,7 +354,8 @@ static void build(sets::Builder& b) {
             b.endMenu();  // не забываем завершить меню
         }
         
-        b.Select(SH("selecteffect"), LANG(EFFECTLIST) + a_lm +":", swg);
+        if (db["type"]==0) b.Select(SH("selecteffect"), LANG(EFFECTLIST) + a_lm +":", swg);
+        if (db["type"]==1) b.Select(SH("selecteffect_m"), LANG(EFFECTLIST) + a_lm +":", swg_m);
         b.Label("palettename2"_h, LANG(PALLNAME) + ":", (String)paletteNames[gCurrentPaletteNumber], sets::Colors::Green);
         b.Slider(SH("eff_speed"), LANG(EFFECTSPEED), 20, 180, 5, LANG(TIME_MS));
         if (we_use_scale == 1) b.Slider(SH("scale"), LANG(TSCALE), 200, 1800, 50);
@@ -430,7 +431,7 @@ static void build(sets::Builder& b) {
           Serial.print("isAction Change Type to: ");Serial.println((uint8_t)b.build.value);
           db["type"] = (uint8_t)b.build.value;
           db.update();
-          eff_list(db["type"]); // Пересобираем список эффектов
+          b.reload();
           break;
           
       case SH("sys_pass"):
@@ -471,6 +472,7 @@ static void build(sets::Builder& b) {
           logger.clear();
           break;
       case SH("selecteffect"):
+      case SH("selecteffect_m"):
           db["toggle_autochange"] = false;
           Serial.print("Change effect to: ");Serial.println((uint8_t)b.build.value);
            db.update();  

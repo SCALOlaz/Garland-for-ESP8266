@@ -120,7 +120,6 @@ uint32_t getPixColor(int thisPixel) {
 }
 
 
-constexpr int EF_SIZE = 22;  // Кол-во записей массива эффектов. НЕ забываем считать
 struct Eff_Items
 {
   bool bBg;           // (bool) Разрешение заполнять чёрный фон в эффекте: 1 = yes, 0 = no
@@ -131,6 +130,7 @@ struct Eff_Items
   void (*func)();     // (void) Адрес функции эффекта на выполнение  
   String sName;       // (String) Отображаемое название эффекта
 };
+constexpr int EF_SIZE = 22;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
    { 1, 1, 1, 1, 0, rainbow,          "Rainbow" }
@@ -155,22 +155,24 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
   ,{ 1, 1, 0, 1, 1, inoise16_pal_1,    "iNoise 16 Pal 1" }
   ,{ 1, 1, 1, 1, 0, radiation,        "Radiation Pal" }
   ,{ 1, 1, 1, 1, 0, ripple,           "Ripple Pal" }
-  // Несколько эффектов для Типа Лампа
-  
-  // Далее список эффектов для Типа Матрица
-  
 };
                   // Кол-во записей массива эффектов. НЕ забываем считать !!!
+                  
+constexpr int EF_M_SIZE = 1;  // Кол-во записей массива эффектов. НЕ забываем считать
+static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
+{
+   { 1, 1, 1, 1, 0, rainbow,          "Rainbow" }
 
+};
 
                   
 #include "effects_list.h"               // Эффекты гирлянды, и лампы
 // #include "effects_list_matrix.h"     // Эффекты матрицы (Проще было разделить так, чем колхозить туеву хучу if-ов)
 
 
-String swg = "No Effects";  // Default Array
+String swg, swg_m = "No Effects";  // Default Array
 
-int EFLLen = 0;
+int EFLLen, EFLLen_m = 0;
 
 String a_lm = ""; //" (" + (String)EF_SIZE + ")";  // Общее число эффектов.  Уже не актуально
 
@@ -180,22 +182,38 @@ void eff_list(uint8_t tp) {  // Соберём строку из массива 
   // tp - Тип системы: 0 - гирлянда, 1 - лампа (считай та-же гирлянда, только ещё постоянный цвет есть)
   swh.clear();
   swg.clear();
+  swg_m.clear();
   EFLLen = 0;
-  for (int i = 0; i < EF_SIZE; i++) {
-//    if ( arrEff[i].iType == tp || arrEff[i].iType == 100 ) {
-        swh += arrEff[i].sName;
-//        Serial.println(arrEff[i].sName);
-        if (arrEff[i].bOver == 0) swh += " 💊";
-        if (arrEff[i].bPal == 0) swh += " 💢";
-        if (arrEff[i].bScale == 1) swh += " 🔎";
-        if (i < (EF_SIZE - 1) && EF_SIZE > 1) swh += ";";
-        EFLLen++;
-//      }
-  }
-  if (swh != "") swg = swh; else swg = (String) "No effects";  // Если собралась не пустая строка, передаём её в общее дел
+//  if (tp == 0) {
+    for (int i = 0; i < EF_SIZE; i++) {
+          swh += arrEff[i].sName;
+          if (arrEff[i].bOver == 0) swh += " 💊";
+          if (arrEff[i].bPal == 0) swh += " 💢";
+          if (arrEff[i].bScale == 1) swh += " 🔎";
+          if (i < (EF_SIZE - 1) && EF_SIZE > 1) swh += ";";
+          EFLLen++;
+    }
+  if (swh != "") swg = swh; else swg = (String) "No effects";  // Если собралась не пустая строка, передаём её в общее дело
   if (swh == "") db["selecteffect"] = 0;
+  Serial.print("Garland: ");Serial.print(EFLLen);
+//  }
+  swh.clear();
+  EFLLen_m = 0;
+//  if (tp == 1) {
+    for (int i = 0; i < EF_M_SIZE; i++) {
+          swh += arrEff_m[i].sName;
+          if (arrEff_m[i].bOver == 0) swh += " 💊";
+          if (arrEff_m[i].bPal == 0) swh += " 💢";
+          if (arrEff_m[i].bScale == 1) swh += " 🔎";
+          if (i < (EF_M_SIZE - 1) && EF_M_SIZE > 1) swh += ";";
+          EFLLen_m++;
+    }    
+  if (swh != "") swg_m = swh; else swg_m = (String) "No effects";  // Если собралась не пустая строка, передаём её в общее дело
+  if (swh == "") db["selecteffect_m"] = 0;
+  Serial.print("Matrix or Lamp: ");Serial.print(EFLLen_m);
+//  }
 //  a_lm = " (" + (String)EFLLen + ")";   // Кол-во эффектов для режима
-  Serial.println("Effect List Create Complete "); //Serial.println(swg);
+  Serial.println(" effect List Create Complete "); //Serial.println(swg);
 }
 
 String palwg = "Not Defined";  // Default Array of Palettes
@@ -318,7 +336,7 @@ void eff_init() {
     }
 
     randomSeed(analogRead(0) + analogRead(0));    // пинаем генератор случайных чисел
-    eff_list(db["type"]);
+    eff_list(0);
     if (eff_work) doBrightness();
     
     pal_list();
@@ -361,7 +379,7 @@ uint32_t onlineTimer = millis();
 uint32_t coeffectsTimerOFF = 0;
 uint32_t coeffectsTimerON = 0;
 
-int dmode = (int)db["selecteffect"];
+int dmode = (db["type"]==0)?(int)db["selecteffect"]:(int)db["selecteffect_m"];
 
 void setCountAutoenable() {
   if ( db["toggleleds"] == false && db["toggle_autoenable"].toBool()==true ) {
@@ -386,7 +404,7 @@ void new_friction() {
         Serial.println("... Change Direction");
         effectsTimer = millis();          // обнуляем таймер эффекта
         
-        if ((bool)arrEff[db["selecteffect"]].bScale == 1) {
+        if ( ((bool)arrEff[db["selecteffect"]].bScale == 1 && db["type"]==0) || ( (bool)arrEff_m[db["selecteffect_m"]].bScale == 1 && db["type"]==1)) {
             we_use_scale = 1;
             gotreload = true;
             Serial.println("... EFFECT use SCALE");
@@ -402,19 +420,30 @@ void eff_tick() {
   if (db["toggleleds"] == true) {
     doBrightness();
     if ( (millis() - effectsTimer > ((int)db["eff_interval"]*1000)) && db["toggle_autochange"].toBool()==true) {
+      
+      if ( db["type"]==0 ) {      // for Garland
         dmode = random(0, EF_SIZE);
-        
         while ( 
           (dmode == (int)db["selecteffect"] && EFLLen > 0)
           || ((int)db["num_leds"] > 255 && arrEff[dmode].bOver == 0) 
           || (db["toggle_onlypall"].toBool() == true && arrEff[dmode].bPal == 0) 
-          // Если сменили тип системы, с меньшим списком эффектов
-       //   || ((uint8_t)arrEff[dmode].iType != (uint8_t)db["type"] || (uint8_t)arrEff[dmode].iType != 100) 
         ) {
             dmode = random(0, EF_SIZE);
           }
-
         db["selecteffect"] = dmode;
+      }
+      if ( db["type"]==1 ) {      // for Matrix or Lamp
+        dmode = random(0, EF_M_SIZE);
+        while ( 
+          (dmode == (int)db["selecteffect_m"] && EFLLen_m > 0)
+          || ((int)db["num_leds"] > 255 && arrEff_m[dmode].bOver == 0) 
+          || (db["toggle_onlypall"].toBool() == true && arrEff_m[dmode].bPal == 0) 
+        ) {
+            dmode = random(0, EF_M_SIZE);
+          }
+        db["selecteffect_m"] = dmode;
+      }
+        
         db.update();
         Serial.print("Time to Change Effect: ");Serial.println(dmode);
         new_friction();
@@ -441,20 +470,18 @@ void eff_tick() {
     bool showFlag = false;
     
     if (millis() - playTimer > (int)db["eff_speed"]) {
+
+      if ( db["type"]==0 ) {      // for Garland
         if (
             (uint8_t)db["selecteffect"] > EF_SIZE 
             || ((int)db["num_leds"]>255 && arrEff[(uint8_t)db["selecteffect"]].bOver==0) 
             || (db["toggle_onlypall"].toBool()==true && arrEff[(uint8_t)db["selecteffect"]].bPal==0) 
-            // Если сменили тип системы, с меньшим списком эффектов
-        //    || (arrEff[(uint8_t)db["selecteffect"]].iType != (uint8_t)db["type"] || arrEff[(uint8_t)db["selecteffect"]].iType != 100 )
         ) {
             dmode = random(0, EF_SIZE);
             while (
               dmode == (int)db["selecteffect"] 
               || ((int)db["num_leds"] > 255 && arrEff[dmode].bOver == 0) 
               || (db["toggle_onlypall"].toBool() == true && arrEff[dmode].bPal == 0) 
-              // Если сменили тип системы, с меньшим списком эффектов
-          //    || ((uint8_t)arrEff[dmode].iType != (uint8_t)db["type"] || (uint8_t)arrEff[dmode].iType != 100) 
             ) {
                 dmode = random(0, EF_SIZE);        
               }
@@ -463,20 +490,49 @@ void eff_tick() {
             Serial.print("Ooooops! Effect bOver Detected! New generation ! : "); Serial.println(dmode);
             new_friction();
         }
-        
-        (*arrEff[(uint8_t)db["selecteffect"]].func)();          // рисуем выбранный ЭФФЕКТ
-
-        if (db["toggle_background"] && arrEff[(uint8_t)db["selecteffect"]].bBg == true)
+      }
+      if ( db["type"]==1 ) {      // for Matrix or Lamp
+        if (
+            (uint8_t)db["selecteffect_m"] > EF_M_SIZE 
+            || ((int)db["num_leds"]>255 && arrEff_m[(uint8_t)db["selecteffect_m"]].bOver==0) 
+            || (db["toggle_onlypall"].toBool()==true && arrEff_m[(uint8_t)db["selecteffect_m"]].bPal==0) 
+        ) {
+            dmode = random(0, EF_M_SIZE);
+            while (
+              dmode == (int)db["selecteffect_m"] 
+              || ((int)db["num_leds"] > 255 && arrEff_m[dmode].bOver == 0) 
+              || (db["toggle_onlypall"].toBool() == true && arrEff_m[dmode].bPal == 0) 
+            ) {
+                dmode = random(0, EF_M_SIZE);        
+              }
+            db["selecteffect_m"] = dmode;
+            db.update();
+            Serial.print("Ooooops! Effect bOver Detected! New generation ! : "); Serial.println(dmode);
+            new_friction();
+        }     
+      }
+      
+      if ( db["type"]==0 ) (*arrEff[(uint8_t)db["selecteffect"]].func)();          // рисуем выбранный ЭФФЕКТ
+      if ( db["type"]==1 ) (*arrEff_m[(uint8_t)db["selecteffect_m"]].func)();          // рисуем выбранный ЭФФЕКТ
+      
+        if (db["toggle_background"] && ( 
+          (db["type"]==0 && arrEff[(uint8_t)db["selecteffect"]].bBg == true) || (db["type"]==1 && arrEff_m[(uint8_t)db["selecteffect_m"]].bBg == true) ))
             addbackground();                                        // Убираем чёрный фон
 
         //    radiation();
             
-        if (db["toggle_candless"] && arrEff[(uint8_t)db["selecteffect"]].bCand == true)
+        if (db["toggle_candless"] && ( 
+          (db["type"]==0 && arrEff[(uint8_t)db["selecteffect"]].bCand == true) || (db["type"]==1 && arrEff_m[(uint8_t)db["selecteffect_m"]].bCand == true) ))
             addcandle();                                            // Рисуем свечи
+
         if (db["toggle_glitter"])
             addglitter((int)db["glitter_chance"]);                                         // Рисуем глиттер, что бы это ни было
         if (db["toggle_spark"])
             addsparkler(db["selectsparkmode"]);
+
+        if ( db["type"]==1 ) {
+        // Рисуем часы, если включены и разрешены в эффекте
+        }
         showFlag = true;    
         playTimer = millis();
     }
