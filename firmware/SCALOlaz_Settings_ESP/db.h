@@ -96,8 +96,8 @@ void db_init() {
   db.init("type", (uint8_t)0);
   
   // Для Матрасни параметры
-  db.init("width", (uint8_t)16);    // Width
-  db.init("height", (uint8_t)16);   // Height
+  db.init("width", (uint8_t)8);    // Width
+  db.init("height", (uint8_t)8);   // Height
   db.init("conangle", (uint8_t)0);  // Connection Angle
   db.init("stripdir", (uint8_t)0);  // Strip Direction
   

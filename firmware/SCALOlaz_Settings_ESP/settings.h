@@ -120,14 +120,7 @@ static void build(sets::Builder& b) {
                 tab = db["type"]; // Костыль
                 if (b.Tabs(SH("type"), "Garland;Lamp or Matrix" /*LANG(SYSPARAMLIST)*/, &tab)) {
                     db["type"] = (uint8_t)tab;
-                    Serial.print("Widget Tab Change Type to: ");Serial.println((uint8_t)db["type"]);
-                //    eff_list(db["type"]); // пересобираем список эффектов
-                    // при нажатии перезагружаемся и выходим
-
-                    // Если сменили тип системы, с меньшим списком эффектов
-                //    db["selecteffect"] = 0;
-                //    effectsTimer = millis()+ 50000;
-                    
+                    Serial.print("Widget Tab Change Type to: ");Serial.println((uint8_t)db["type"]);                    
                     b.reload();
                     return;
                 }

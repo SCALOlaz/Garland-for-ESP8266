@@ -103,6 +103,7 @@ bool gotreload = 0;
 
 #include "util.h"
 #include "effects_list.h"
+#include "effects_list_matrix.h"
 
 bool we_use_scale = 0;
 
@@ -133,6 +134,7 @@ struct Eff_Items
 constexpr int EF_SIZE = 22;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
+// фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
    { 1, 1, 1, 1, 0, rainbow,          "Rainbow" }
   ,{ 1, 1, 1, 1, 0, rainbow_loft,     "Rainbow Loft" }
   ,{ 1, 1, 1, 0, 0, rainbow_beat,     "Rainbow Beat" }
@@ -152,7 +154,7 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
   ,{ 1, 1, 1, 1, 0, one_sin_pal,      "One Sin Pal" }
   ,{ 0, 1, 0, 1, 1, noise8_pal,       "Noise8 Pal" }
   ,{ 1, 1, 0, 1, 0, noise16_pal,      "Noise16 Pal" }
-  ,{ 1, 1, 0, 1, 1, inoise16_pal_1,    "iNoise 16 Pal 1" }
+  ,{ 1, 1, 0, 1, 1, inoise16_pal_1,   "iNoise 16 Pal 1" }
   ,{ 1, 1, 1, 1, 0, radiation,        "Radiation Pal" }
   ,{ 1, 1, 1, 1, 0, ripple,           "Ripple Pal" }
 };
@@ -161,7 +163,8 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
 constexpr int EF_M_SIZE = 1;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
-   { 1, 1, 1, 1, 0, rainbow,          "Rainbow" }
+// фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
+   { 1, 1, 1, 1, 0, rainbow_m,        "Rainbow Matrix" }
 
 };
 
@@ -176,15 +179,13 @@ int EFLLen, EFLLen_m = 0;
 
 String a_lm = ""; //" (" + (String)EF_SIZE + ")";  // Общее число эффектов.  Уже не актуально
 
-void eff_list(uint8_t tp) {  // Соберём строку из массива имён.
+void eff_list() {  // Соберём строку из массива имён.
   static String swh = "";
-//  Serial.print("Effect List Create with Type = "); Serial.println(tp);
-  // tp - Тип системы: 0 - гирлянда, 1 - лампа (считай та-же гирлянда, только ещё постоянный цвет есть)
   swh.clear();
   swg.clear();
   swg_m.clear();
   EFLLen = 0;
-//  if (tp == 0) {
+
     for (int i = 0; i < EF_SIZE; i++) {
           swh += arrEff[i].sName;
           if (arrEff[i].bOver == 0) swh += " 💊";
@@ -196,10 +197,10 @@ void eff_list(uint8_t tp) {  // Соберём строку из массива 
   if (swh != "") swg = swh; else swg = (String) "No effects";  // Если собралась не пустая строка, передаём её в общее дело
   if (swh == "") db["selecteffect"] = 0;
   Serial.print("Garland: ");Serial.print(EFLLen);
-//  }
+
   swh.clear();
   EFLLen_m = 0;
-//  if (tp == 1) {
+
     for (int i = 0; i < EF_M_SIZE; i++) {
           swh += arrEff_m[i].sName;
           if (arrEff_m[i].bOver == 0) swh += " 💊";
@@ -211,7 +212,7 @@ void eff_list(uint8_t tp) {  // Соберём строку из массива 
   if (swh != "") swg_m = swh; else swg_m = (String) "No effects";  // Если собралась не пустая строка, передаём её в общее дело
   if (swh == "") db["selecteffect_m"] = 0;
   Serial.print("Matrix or Lamp: ");Serial.print(EFLLen_m);
-//  }
+
 //  a_lm = " (" + (String)EFLLen + ")";   // Кол-во эффектов для режима
   Serial.println(" effect List Create Complete "); //Serial.println(swg);
 }
@@ -336,7 +337,7 @@ void eff_init() {
     }
 
     randomSeed(analogRead(0) + analogRead(0));    // пинаем генератор случайных чисел
-    eff_list(0);
+    eff_list();
     if (eff_work) doBrightness();
     
     pal_list();

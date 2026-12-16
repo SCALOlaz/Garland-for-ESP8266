@@ -9,14 +9,12 @@
 
 // Специальные функции
 void clr() {    // Очистка экрана, общая, для всех эффектов
-
     if ((bool)db["toggle_clear_eff"]==true) {
         FastLED.clear();  // очистить
         FastLED.show();
     }
     loadingFlag = false;
- //   (uint8_t)db["selecteffect"]].sName;
- //   Serial.println(arrEff[(uint8_t)db["selecteffect"]].sName + " Start");
+ //   Serial.println((db["type"]==0)?arrEff[(uint8_t)db["selecteffect"]].sName:arrEff_m[(uint8_t)db["selecteffect_m"]].sName + " Started");
 }
 ////////////////////////////////////////////////////////////////// Блеск
 void addglitter(fract8 chanceOfGlitter) {
