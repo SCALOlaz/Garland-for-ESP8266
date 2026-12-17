@@ -130,12 +130,15 @@ static void build(sets::Builder& b) {
                     b.Slider(SH("num_leds"), LANG(MAXLEDS) + a_ll, 1, NUM_LEDS, 1, "");
                 } 
                 if (tab == 1) {
-                  if (b.beginRow("", sets::DivType::Block)) {    // Line, Block, Default 
-                    b.Input( SH("width"), " Ширина:" ); 
-                    b.Input( SH("height"), " Высота:" ); 
-                  b.endRow(); }
-                    b.Select( SH("stripdir"), "Метод раскладки:", "Змейка;Зиг-Заг" );
-                    b.Select( SH("conangle"), "Точка подключения:", "Слева внизу;Справа внизу;Справа вверху;Слева вверху" );
+                    b.Label( SH("num_leds_m"), LANG(MAXLEDS) + a_ll, (String)db["num_leds_m"], (((uint8_t)db["width"]*(uint8_t)db["height"])<=(int)NUM_LEDS)?sets::Colors::Green:sets::Colors::Red);  // Кол-во диодов в матрице
+                    if (b.beginRow("", sets::DivType::Block)) {    // Line, Block, Default 
+                      b.Input( SH("width"), " Ширина:", nullptr, R"(^\d+$)", "Только цифры" ); 
+                      b.Input( SH("height"), " Высота:", nullptr, R"(^\d+$)", "Только цифры" ); 
+                    b.endRow(); }
+                    b.Select( SH("mattype"), "Метод раскладки:", "Зиг-Заг;Змейка (параллельное)" );
+                    b.Select( SH("conangle"), "Точка подключения:", "Слева внизу;Слева вверху;Справа вверху;Справа внизу" );
+                    b.Select( SH("stripdir"), "Направление из угла:", "Вправо;Вверх;Влево;Вниз" );
+                    
                 //    b.Input( "Текзт, бегающий по матрасу:" );
                 //    b.Switch( "Рисовать время" );
                 //    b.Button( "какая-то кнопка например" );               
@@ -350,8 +353,8 @@ static void build(sets::Builder& b) {
         if (db["type"]==0) b.Select(SH("selecteffect"), LANG(EFFECTLIST) + a_lm +":", swg);
         if (db["type"]==1) b.Select(SH("selecteffect_m"), LANG(EFFECTLIST) + a_lm +":", swg_m);
         b.Label("palettename2"_h, LANG(PALLNAME) + ":", (String)paletteNames[gCurrentPaletteNumber], sets::Colors::Green);
-        b.Slider(SH("eff_speed"), LANG(EFFECTSPEED), 20, 180, 5, LANG(TIME_MS));
-        if (we_use_scale == 1) b.Slider(SH("scale"), LANG(TSCALE), 200, 1800, 50);
+        b.Slider(SH("eff_speed"), LANG(EFFECTSPEED), 10, 250, 5, LANG(TIME_MS));
+        if (we_use_scale == 1) b.Slider(SH("scale"), LANG(TSCALE), 50, 1500, 5);
             
         if (b.Switch(SH("toggle_autochange"), LANG(EFFECTSACHANGE) )) b.reload();
         if (db["toggle_autochange"]) {
@@ -548,6 +551,23 @@ static void build(sets::Builder& b) {
           setCountAutodisable();
           Serial.print("Change Autodisable time to: ");Serial.println(getTimedLine(arrayOffline[(uint8_t)b.build.value]));
           break;
+
+      case SH("width"):
+      case SH("height"):
+      case SH("mattype"):
+      case SH("conangle"):
+      case SH("stripdir"):
+          if ((uint8_t)db["width"] < 2) db["width"] = 2;
+          if ((uint8_t)db["width"] > 128) db["width"] = 128;
+          if ((uint8_t)db["height"] < 2) db["height"] = 2;
+          if ((uint8_t)db["height"] > 128) db["height"] = 128;
+          db["num_leds_m"] = (uint8_t)db["width"] * (uint8_t)db["height"];
+          if ((int)db["num_leds_m"] > (int)NUM_LEDS) db["num_leds_m"] = (int)NUM_LEDS;
+          db.update();
+          b.reload();
+          getMatrixUniverse();
+          break;
+          
 #ifdef useOTA
        case SH("getota"):
           Serial.print("isAction Manual Check OTA, ");

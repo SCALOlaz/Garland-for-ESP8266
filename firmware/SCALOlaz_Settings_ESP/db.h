@@ -98,9 +98,11 @@ void db_init() {
   // Для Матрасни параметры
   db.init("width", (uint8_t)8);    // Width
   db.init("height", (uint8_t)8);   // Height
-  db.init("conangle", (uint8_t)0);  // Connection Angle
-  db.init("stripdir", (uint8_t)0);  // Strip Direction
-  
+  db.init("mattype", (uint8_t)0);   // Matrix type: 0 - зигзаг, 1 - параллельная
+  db.init("conangle", (uint8_t)0);  // Connection Angle: 0 - левый нижний, 1 - левый верхний, 2 - правый верхний, 3 - правый нижний
+  db.init("stripdir", (uint8_t)0);  // Strip Direction: 0 - вправо, 1 - вверх, 2 - влево, 3 - вниз
+  db.init("num_leds_m", (int)64);
+    
 //  db.init("logger", "");
   
   Serial.println("DB Init");

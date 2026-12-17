@@ -16,6 +16,20 @@ void clr() {    // Очистка экрана, общая, для всех эф
     loadingFlag = false;
  //   Serial.println((db["type"]==0)?arrEff[(uint8_t)db["selecteffect"]].sName:arrEff_m[(uint8_t)db["selecteffect_m"]].sName + " Started");
 }
+
+// залить все
+void fillAll(CRGB color) {
+  for (int i = 0; i < (int)db["num_leds"]; i++) {
+    ledss[i] = color;
+  }
+}
+
+// функция получения цвета пикселя по его номеру
+uint32_t getPixColor(int thisPixel) {
+  if (thisPixel < 0 || thisPixel > (int)db["num_leds"] - 1) return 0;
+  return (((uint32_t)ledss[thisPixel].r << 16) | ((long)ledss[thisPixel].g << 8 ) | (long)ledss[thisPixel].b);
+}
+
 ////////////////////////////////////////////////////////////////// Блеск
 void addglitter(fract8 chanceOfGlitter) {
   if (random8(0, (chanceOfGlitter * 3)) < chanceOfGlitter) {
@@ -172,11 +186,11 @@ void rainbow_loft() {
   if (loadingFlag) {
       clr();
   }
-  if (direct) {
+  if (thisdir) {
     hue += hstep;
     if (hue>=250) { 
      //   hue = 255;
-        direct = false;
+        thisdir = false;
         hstep = random(4, 14);
     }
   }
@@ -184,7 +198,7 @@ void rainbow_loft() {
     hue -= hstep;
     if (hue <=4) {
      //   hue = 0;
-        direct = true;
+        thisdir = true;
         hstep = random(4, 14);
     }
   }

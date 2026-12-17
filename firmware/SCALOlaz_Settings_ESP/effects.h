@@ -107,19 +107,6 @@ bool gotreload = 0;
 
 bool we_use_scale = 0;
 
-// залить все
-void fillAll(CRGB color) {
-  for (int i = 0; i < (int)db["num_leds"]; i++) {
-    ledss[i] = color;
-  }
-}
-
-// функция получения цвета пикселя по его номеру
-uint32_t getPixColor(int thisPixel) {
-  if (thisPixel < 0 || thisPixel > (int)db["num_leds"] - 1) return 0;
-  return (((uint32_t)ledss[thisPixel].r << 16) | ((long)ledss[thisPixel].g << 8 ) | (long)ledss[thisPixel].b);
-}
-
 
 struct Eff_Items
 {
@@ -160,17 +147,19 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
 };
                   // Кол-во записей массива эффектов. НЕ забываем считать !!!
                   
-constexpr int EF_M_SIZE = 1;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_M_SIZE = 3;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
 // фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
-   { 1, 1, 1, 1, 0, rainbow_m,        "Rainbow Matrix" }
+   { 1, 1, 1, 1, 0, rainbow_loft2,    "Rainbow Loft M" }
+  ,{ 1, 1, 1, 1, 0, rainbowRoutine,   "Rainbow M Routine" }
+  ,{ 1, 1, 1, 1, 1, rainbowDiagonalRoutine, "Rainbow M Diagonal"}
 
 };
 
-                  
-#include "effects_list.h"               // Эффекты гирлянды, и лампы
-// #include "effects_list_matrix.h"     // Эффекты матрицы (Проще было разделить так, чем колхозить туеву хучу if-ов)
+     
+#include "effects_list.h"               // Эффекты гирлянды
+#include "effects_list_matrix.h"        // Эффекты матрицы (Проще было разделить так, чем колхозить туеву хучу if-ов)
 
 
 String swg, swg_m = "No Effects";  // Default Array
@@ -211,10 +200,10 @@ void eff_list() {  // Соберём строку из массива имён.
     }    
   if (swh != "") swg_m = swh; else swg_m = (String) "No effects";  // Если собралась не пустая строка, передаём её в общее дело
   if (swh == "") db["selecteffect_m"] = 0;
-  Serial.print("Matrix or Lamp: ");Serial.print(EFLLen_m);
+  Serial.print(", Matrix or Lamp: ");Serial.print(EFLLen_m);
 
 //  a_lm = " (" + (String)EFLLen + ")";   // Кол-во эффектов для режима
-  Serial.println(" effect List Create Complete "); //Serial.println(swg);
+  Serial.println(" effect Lists Create Complete "); //Serial.println(swg);
 }
 
 String palwg = "Not Defined";  // Default Array of Palettes
@@ -356,6 +345,7 @@ void eff_init() {
 #ifdef useOTA      
     otaline_list();
 #endif
+    getMatrixUniverse();
 }
 
 void palChange() {

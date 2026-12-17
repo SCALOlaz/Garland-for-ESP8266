@@ -10,36 +10,241 @@
 
 // Специальные функции
 
+// залить все
+void fillAllMatrix(CRGB color) {
+  for (int i = 0; i < (int)db["num_leds_m"]; i++) {
+    ledss[i] = color;
+  }
+}
 
+// функция получения цвета пикселя по его номеру
+uint32_t getPixColorMatrix(int thisPixel) {
+  if (thisPixel < 0 || thisPixel > (int)db["num_leds_m"] - 1) return 0;
+  return (((uint32_t)ledss[thisPixel].r << 16) | ((long)ledss[thisPixel].g << 8 ) | (long)ledss[thisPixel].b);
+}
+
+// **************** НАСТРОЙКА МАТРИЦЫ ****************
+static uint8_t _g_x, _g_y;           // Координаты X и Y, рассчитанные по распайке и направлению матрицы
+static uint8_t _g_width, _g_type;    // Рабочие ширина и тип раскладки
+byte maxDim = max((uint8_t)db["width"], (uint8_t)db["height"]);
+
+void getMatrixUniverse() {
+  if (db["conangle"] == 0 && db["stripdir"] == 0) {
+    _g_width = db["width"];
+    _g_type = 0;
+  }
+  else if (db["conangle"] == 0 && db["stripdir"] == 1) {
+    _g_width = db["height"];
+    _g_type = 1;
+  }
+  else if (db["conangle"] == 1 && db["stripdir"] == 0) {
+    _g_width = db["width"];
+    _g_type = 2;
+  }
+  else if (db["conangle"] == 1 && db["stripdir"] == 3) {
+    _g_width = db["height"];
+    _g_type = 3;
+  }
+  else if (db["conangle"] == 2 && db["stripdir"] == 2) {
+    _g_width = db["width"];
+    _g_type = 4;
+  }
+  else if (db["conangle"] == 2 && db["stripdir"] == 3) {
+    _g_width = db["height"];
+    _g_type = 5;
+  }
+  else if (db["conangle"] == 3 && db["stripdir"] == 2) {
+    _g_width = (uint8_t)db["width"];
+    _g_type = 6;
+  }
+  else if (db["conangle"] == 3 && db["stripdir"] == 1) {
+    _g_width = (uint8_t)db["height"];
+    _g_type = 7;
+  }
+  else {
+    _g_width = (uint8_t)db["width"];
+    _g_type = 8;
+  }
+  maxDim = max((uint8_t)db["width"], (uint8_t)db["height"]);
+  Serial.print("Score _g_type: ");Serial.print(_g_type);Serial.print(", _g_width: ");Serial.println(_g_width);
+}
+void getMatrixXY(uint8_t x, uint8_t y) {
+  switch (_g_type) {
+    case 0:
+      _g_x = x; _g_y = y;
+      break;
+    case 1:
+      _g_x = y; _g_y = x;
+      break;
+    case 2:
+      _g_x = x; _g_y = ((uint8_t)db["height"] - y - 1);
+      break;
+    case 3:
+      _g_x = ((uint8_t)db["height"] - y - 1); _g_y = x;
+      break;
+    case 4:
+      _g_x = ((uint8_t)db["width"] - x - 1); _g_y = ((uint8_t)db["height"] - y - 1);
+      break;
+    case 5:
+      _g_x = ((uint8_t)db["height"] - y - 1); _g_y = ((uint8_t)db["width"] - x - 1);
+      break;
+    case 6:
+      _g_x = ((uint8_t)db["width"] - x - 1); _g_y = y;
+      break;
+    case 7:
+      _g_x = y;
+      _g_y = ((uint8_t)db["width"] - x - 1);
+      break;
+    case 8:
+      _g_x = x;
+      _g_y = y;
+      break;
+  }
+}
+
+// получить номер пикселя в ленте по координатам
+uint16_t getPixelNumber(uint8_t x, uint8_t y) {
+  getMatrixXY(x, y);
+  if ((_g_y % 2 == 0) || db["mattype"]) {               // если чётная строка
+//    Serial.print(", NUM: ");Serial.println(_g_y * _g_width + _g_x);
+    return (_g_y * _g_width + _g_x);
+  } else {  
+//    Serial.print(", NUM: ");Serial.println(_g_y * _g_width + _g_width - _g_x - 1);// если нечётная строка
+    return (_g_y * _g_width + _g_width - _g_x - 1);
+  }
+}
+
+// функция отрисовки точки по координатам X Y
+void drawPixelXY(uint8_t x, uint8_t y, CRGB color) {
+  if (x < 0 || x > (uint8_t)db["width"] - 1 || y < 0 || y > (uint8_t)db["height"]) return;
+  int thisPixel = getPixelNumber(x, y);
+
+    ledss[thisPixel] = color;
+
+}
+
+// функция получения цвета пикселя в матрице по его координатам
+uint32_t getPixColorXY(uint8_t x, uint8_t y) {
+  return getPixColorMatrix(getPixelNumber(x, y));
+}
+
+// Trivial XY function for the SmartMatrix; use a different XY
+// function for different matrix grids. See XYMatrix example for code.
+/*
+uint16_t XY(uint8_t x, uint8_t y)
+{
+  uint16_t i;
+  uint8_t reverse;
+  if ((uint8_t)db["width"] >= (uint8_t)db["height"]) {
+    if (y & 0x01)
+    {
+      // Odd rows run backwards
+      reverse = ((uint8_t)db["width"] - 1) - x;
+      i = (y * (uint8_t)db["width"]) + reverse;
+    }
+    else
+    {
+      // Even rows run forwards
+      i = (y * (uint8_t)db["width"]) + x;
+    }
+  } else {
+    if (x & 0x01)
+    {
+      // Odd rows run backwards
+      reverse = ((uint8_t)db["height"] - 1) - y;
+      i = (x * (uint8_t)db["height"]) + reverse;
+    }
+    else
+    {
+      // Even rows run forwards
+      i = (x * (uint8_t)db["height"]) + y;
+    }
+  }
+
+  return i;
+}
+*/
 ///////////////////////////////////////////////////////////////
 
 
-
-
-
-
 // *********** радуга заливка ***********
-void rainbow_m() {
+int  rainSt = 16;
+
+void rainbowRoutine() {
   if (loadingFlag) {
     clr();
+    rainSt = random(1,25)+10;
   }
-  if (direct) {
+
+  (thisdir) ? hue -= rainSt : hue += rainSt;
+  
+  for (byte i = 0; i < (uint8_t)db["width"]; i++) {
+    for (byte j = 0; j < (uint8_t)db["height"]; j++)
+    //  drawPixelXY(i, j, thisColor);   //ledss[getPixelNumber(i, j)] = thisColor;
+      ledss[getPixelNumber(i, j)] = ColorFromPalette(gCurrentPalette, (byte)(hue + i * float(255 / (uint8_t)db["width"])), 255, currentBlending);
+  }
+}
+
+void rainbow_loft2() {
+  if (loadingFlag) {
+      clr();
+  }
+  if (thisdir) {
     hue += hstep;
-    if (hue>=250) { 
-        hue = 255;
-        direct = false;
+    if (hue>=255) { 
+        thisdir = false;
         hstep = random(4, 14);
     }
   }
   else {
     hue -= hstep;
-    if (hue <=4) {
-        hue = 0;
-        direct = true;
+    if (hue <=2) {
+        thisdir = true;
         hstep = random(4, 14);
     }
   }
-  for (int i = 0; i < (int)db["num_leds"]; i++)
-//    ledss[i] = CHSV((byte)(hue + i * float(255 / ((int)db["num_leds"]/2) )), 255, 255);
-    ledss[i] = ColorFromPalette(gCurrentPalette, (byte)(hue + i * float(255 / ((int)db["num_leds"]/2) )), 255, currentBlending);
+  for (byte i = 0; i < (int)db["num_leds_m"]/2; i++) {
+    ledss[i]  = ColorFromPalette(gCurrentPalette, (byte)(hue + i * float(255 / ((int)db["num_leds_m"]/2) )), 255, currentBlending);
+    int j = (int)db["num_leds_m"] - i - 1;
+    ledss[j] = ColorFromPalette(gCurrentPalette, (byte)(hue + ((int)db["num_leds_m"] + i) * float(255 / ((int)db["num_leds_m"]/2) )), 255, currentBlending);
+  }
+}
+
+// *********** радуга диагональная ***********
+float twirlFactorI = 2.0F;  // Угол поворота
+float twirlFactorSpeed = 0.4;
+int   twirlStep = 0;
+bool  twirlPos = false;
+bool rainN = false;
+
+void rainbowDiagonalRoutine() {
+  if (loadingFlag) {
+    twirlPos = (random(1,2)==2) ? false : true;
+    twirlFactorSpeed = random(2,4)/4;
+//    rainN = (random(1,2)==1) ? false : true;
+    rainSt = random(1,25)+10;
+    db["scale"] = (random(50,250)+1) * 5;
+    clr();
+  }
+  (thisdir == true) ? hue -= rainSt : hue += rainSt;
+  for (byte x = 0; x < (uint8_t)db["width"]; x++) {
+    for (byte y = 0; y < (uint8_t)db["height"]; y++) {
+      float twirlFactor = twirlFactorI * ( ((int)db["scale"]/5) / 100.0F );      // на сколько будет закручена матрица, [0..3]
+
+      CHSV thisColor = CHSV((uint8_t/*byte*/)(hue + (float)((uint8_t)db["width"] / (uint8_t)db["height"] * x + y * twirlFactor) * (float)(255 / maxDim)), 255, 255); 
+      drawPixelXY(x, y, thisColor); //leds[getPixelNumber(i, j)] = thisColor;
+    }
+  }
+  twirlStep++;
+  if (twirlStep>3) { // Крутим градус поворота радуги
+    if (twirlPos==false) { 
+      twirlFactorI += twirlFactorSpeed;
+      if (twirlFactorI >= 360) twirlFactorI = 0.0;
+    }
+    else { 
+      twirlFactorI -= twirlFactorSpeed;
+      if (twirlFactorI <= 0) twirlFactorI = 360.0;
+    }
+    twirlStep = 0;
+  }
 }
