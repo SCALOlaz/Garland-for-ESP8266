@@ -128,6 +128,28 @@ uint32_t getPixColorXY(uint8_t x, uint8_t y) {
   return getPixColorMatrix(getPixelNumber(x, y));
 }
 
+void fadePixel(byte i, byte j, byte step) {     // новый фейдер
+  int pixelNum = getPixelNumber(i, j);
+  if (getPixColor(pixelNum) == 0) return;
+
+  if (ledss[pixelNum].r >= 30 ||
+      ledss[pixelNum].g >= 30 ||
+      ledss[pixelNum].b >= 30) {
+    ledss[pixelNum].fadeToBlackBy(step);
+  } else {
+    ledss[pixelNum] = 0;
+  }
+}
+
+// функция плавного угасания цвета для всех пикселей
+void fader(byte step) {
+  for (byte i = 0; i < (uint8_t)db["width"]; i++) {
+    for (byte j = 0; j < (uint8_t)db["height"]; j++) {
+      fadePixel(i, j, step);
+    }
+  }
+}
+
 // Trivial XY function for the SmartMatrix; use a different XY
 // function for different matrix grids. See XYMatrix example for code.
 /*
@@ -170,10 +192,10 @@ uint16_t XY(uint8_t x, uint8_t y)
 // *********** радуга заливка ***********
 int  rainSt = 16;
 
-void rainbowRoutine() {
+void rainbowHorizontalRoutine() {
   if (loadingFlag) {
     clr();
-    rainSt = random(1,25)+10;
+    rainSt = random(1,25)+5;
   }
 
   (thisdir) ? hue -= rainSt : hue += rainSt;
@@ -247,4 +269,78 @@ void rainbowDiagonalRoutine() {
     }
     twirlStep = 0;
   }
+}
+
+// ***************************** БЛУДНЫЙ КУБИК *****************************
+#define BALL_SIZE 3       // размер квадрата
+#define RANDOM_COLOR 1
+int coordA[6];
+int coordB[6];
+int8_t vectorA[6];
+int8_t vectorB[6];
+int ballcount = 1;    // Число шаров, не более 6
+CRGB ballColor;
+uint8_t fadelen = 34;
+
+void ballRoutine() {
+  if (loadingFlag) {
+    if ((uint8_t)db["width"] > 8 && (uint8_t)db["height"] > 8)
+        ballcount = random(2, 5);
+    fadelen = random(3, 10) * 10;
+    for (byte i = 0; i < ballcount; i++) {
+      coordA[i] = (uint8_t)db["width"] / 2 * 10;
+      coordB[i] = (uint8_t)db["height"] / 2 * 10;
+      vectorA[i] = random(3, 18);
+      vectorB[i] = random(3, 18);
+      ballColor = CHSV(random(0, 9) * 28, 255, 255);
+    }
+    clr();
+  }
+  for (byte k = 0; k < ballcount; k++) {
+    fadePixel(coordA[k] / 10, coordB[k] / 10, 219);
+    fadePixel(coordA[k] / 10 + (BALL_SIZE-1), coordB[k] / 10, 219);
+    fadePixel(coordA[k] / 10 + (BALL_SIZE-1), coordB[k] / 10 + (BALL_SIZE-1), 219);
+    fadePixel(coordA[k] / 10, coordB[k] / 10 + (BALL_SIZE-1), 219);
+  }
+  
+  for (byte i = 0; i < ballcount; i++) {
+    coordA[i] += vectorA[i];
+    if (coordA[i] < 0) {
+      coordA[i] = 0;
+      vectorA[i] = -vectorA[i];
+      if (RANDOM_COLOR) ballColor = CHSV(random(0, 9) * 28, 255, 255);
+      //vectorA[i] += random(0, 6) - 3;
+    }
+    coordB[i] += vectorB[i];
+    if (coordB[i] < 0) {
+      coordB[i] = 0;
+      vectorB[i] = -vectorB[i];
+      if (RANDOM_COLOR) ballColor = CHSV(random(0, 9) * 28, 255, 255);
+      //vectorB[i] += random(0, 6) - 3;
+    }
+  }
+  
+  for (byte i = 0; i < ballcount; i++) {
+    if (coordA[i] > ((uint8_t)db["width"] - BALL_SIZE) * 10) {
+      coordA[i] = ((uint8_t)db["width"] - BALL_SIZE) * 10;
+      vectorA[i] = -vectorA[i];
+      if (RANDOM_COLOR) ballColor = CHSV(random(0, 9) * 28, 255, 255);
+      //vectorA[i] += random(0, 6) - 3;
+    }
+    if (coordB[i] > ((uint8_t)db["height"] - BALL_SIZE) * 10) {
+    coordB[i] = ((uint8_t)db["height"] - BALL_SIZE) * 10;
+    vectorB[i] = -vectorB[i];
+    if (RANDOM_COLOR) ballColor = CHSV(random(0, 9) * 28, 255, 255);
+    //vectorB[i] += random(0, 6) - 3;
+  }
+  }
+
+  fadeToBlackBy(ledss, (int)db["num_leds_m"], fadelen);              // Fade the strand, where 1 = slow, 255 = fast
+  
+  for (byte k = 0; k < ballcount; k++) {
+    for (byte i = 0; i < BALL_SIZE; i++)
+      for (byte j = 0; j < BALL_SIZE; j++)
+        ledss[getPixelNumber(coordA[k] / 10 + i, coordB[k] / 10 + j)] = ballColor;
+  }
+
 }

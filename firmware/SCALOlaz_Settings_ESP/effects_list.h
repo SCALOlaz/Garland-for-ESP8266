@@ -699,9 +699,6 @@ void inoise16_pal_1() {                                                         
           db["scale"] = scale;
           thatspeed = random(2000, 4000);
           thatcutoff = random(2, 4);
-//          Serial.print("scale: ");Serial.println(scale);
-//          Serial.print("thatspeed: ");Serial.println(thatspeed);
-//          Serial.print("thatcutoff: ");Serial.println(thatcutoff);
       }
   }
 
