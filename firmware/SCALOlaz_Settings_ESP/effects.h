@@ -154,7 +154,7 @@ static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей масси
    { 1, 1, 1, 1, 0, rainbow_loft2,              "Rainbow Loft" }
   ,{ 1, 1, 1, 1, 0, rainbowHorizontalRoutine,   "Rainbow Horizontal" }
   ,{ 1, 1, 1, 1, 1, rainbowDiagonalRoutine,     "Rainbow Diagonal" }
-  ,{ 1, 1, 1, 0, 0, ballRoutine,                "Wild Balls" }
+  ,{ 1, 1, 1, 0, 0, crazyCubesRoutine,          "Crazy Cubes" }
   
 };
 

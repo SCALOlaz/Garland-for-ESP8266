@@ -36,7 +36,7 @@ void addglitter(fract8 chanceOfGlitter) {
 //      if ((int)db["num_leds"] <= 255) {
 //          ledss[ random8((int)db["num_leds"]) ] += (uint32_t)db["glitter_color"]; //CRGB::White;
 //} else {
-          ledss[ random16((int)db["num_leds"]) ] += (uint32_t)db["glitter_color"];  //CRGB::White;
+          ledss[ db["type"]==0?random16((int)db["num_leds"]):random16((int)db["num_leds_m"]) ] += (uint32_t)db["glitter_color"];  //CRGB::White;
 //      }
   }
 }

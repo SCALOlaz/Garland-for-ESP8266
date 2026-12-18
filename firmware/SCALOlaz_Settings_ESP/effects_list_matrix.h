@@ -237,15 +237,13 @@ float twirlFactorI = 2.0F;  // Угол поворота
 float twirlFactorSpeed = 0.4;
 int   twirlStep = 0;
 bool  twirlPos = false;
-bool rainN = false;
 
 void rainbowDiagonalRoutine() {
   if (loadingFlag) {
     twirlPos = (random(1,2)==2) ? false : true;
     twirlFactorSpeed = random(2,4)/4;
-//    rainN = (random(1,2)==1) ? false : true;
     rainSt = random(1,25)+10;
-    db["scale"] = (random(50,250)+1) * 5;
+    db["scale"] = (random(50,200)+1) * 5;
     clr();
   }
   (thisdir == true) ? hue -= rainSt : hue += rainSt;
@@ -282,10 +280,10 @@ int ballcount = 1;    // Число шаров, не более 6
 CRGB ballColor;
 uint8_t fadelen = 34;
 
-void ballRoutine() {
+void crazyCubesRoutine() {
   if (loadingFlag) {
     if ((uint8_t)db["width"] > 8 && (uint8_t)db["height"] > 8)
-        ballcount = random(2, 5);
+        ballcount = random(2, 6);
     fadelen = random(3, 10) * 10;
     for (byte i = 0; i < ballcount; i++) {
       coordA[i] = (uint8_t)db["width"] / 2 * 10;
