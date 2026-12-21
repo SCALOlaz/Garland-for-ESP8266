@@ -130,7 +130,7 @@ uint32_t getPixColorXY(uint8_t x, uint8_t y) {
 
 void fadePixel(byte i, byte j, byte step) {     // новый фейдер
   int pixelNum = getPixelNumber(i, j);
-  if (getPixColor(pixelNum) == 0) return;
+  if (getPixColorMatrix(pixelNum) == 0) return;
 
   if (ledss[pixelNum].r >= 30 ||
       ledss[pixelNum].g >= 30 ||
@@ -341,4 +341,99 @@ void crazyCubesRoutine() {
         ledss[getPixelNumber(coordA[k] / 10 + i, coordB[k] / 10 + j)] = ballColor;
   }
 
+}
+
+// *********** радуга активных светодиодов (рисунка) ***********
+void rainbowColorsRoutine() {
+  if (loadingFlag) {
+    rainSt = random(1,25)+10;
+  }
+  (thisdir == true) ? hue -= rainSt : hue += rainSt;
+  
+  for (byte i = 0; i < (uint8_t)db["width"]; i++) {
+    CHSV thisColor = CHSV((byte)(hue + i * float(255 / (uint8_t)db["width"])), 255, 255);
+    for (byte j = 0; j < (uint8_t)db["height"]; j++)
+      if (getPixColorMatrix(getPixelNumber(i, j)) > 0) drawPixelXY(i, j, thisColor);
+  }
+}
+
+// **************** МАТРИЦА *****************
+void matrixRoutine() {
+  if (loadingFlag) {
+    clr();
+  }
+  for (byte x = 0; x < (uint8_t)db["width"]; x++) {
+    // заполняем случайно верхнюю строку
+    uint32_t thisColor = getPixColorXY(x, (uint8_t)db["height"] - 1);
+    if (thisColor == 0)
+      drawPixelXY(x, (uint8_t)db["height"] - 1, 0x00FF00 * (random(0, 10) == 0));
+    else if (thisColor < 0x002000)
+      drawPixelXY(x, (uint8_t)db["height"] - 1, 0);
+    else
+      drawPixelXY(x, (uint8_t)db["height"] - 1, thisColor - 0x002000);
+  }
+  // сдвигаем всё вниз
+  for (byte x = 0; x < (uint8_t)db["width"]; x++) {
+    for (byte y = 0; y < (uint8_t)db["height"] - 1; y++) {
+      drawPixelXY(x, y, getPixColorXY(x, y + 1));
+    }
+  }
+}
+
+// ********************************* ШАРИКИ *********************************
+#define BALLS_AMOUNT 8
+#define BALL_TRACK 1      // (0 / 1) - вкл/выкл следы шариков
+#define CLEAR_PATH 1      // очищать путь
+#define DRAW_WALLS 0      // режим с рисованием препятствий для шаров (не работает на ESP и STM32)
+#define TRACK_STEP 70     // длина хвоста шарика (чем больше цифра, тем хвост короче)
+int coord[BALLS_AMOUNT][2];
+int8_t vector[BALLS_AMOUNT][2];
+CRGB ballColors[BALLS_AMOUNT];
+
+void ballsRoutine() {
+  if (loadingFlag) {
+    for (byte j = 0; j < BALLS_AMOUNT; j++) {
+      int sign;
+
+      // забиваем случайными данными
+      coord[j][0] = (uint8_t)db["width"] / 2 * 10;
+      random(0, 2) ? sign = 1 : sign = -1;
+      vector[j][0] = random(4, 15) * sign;
+      coord[j][1] = (uint8_t)db["height"] / 2 * 10;
+      random(0, 2) ? sign = 1 : sign = -1;
+      vector[j][1] = random(4, 15) * sign;
+      ballColors[j] = CHSV(random(0, 9) * 28, 255, 255);
+    }
+    clr();
+  }
+
+
+  if (!BALL_TRACK)    // если режим БЕЗ следов шариков
+    FastLED.clear();  // очистить
+  else {              // режим со следами
+    fader(TRACK_STEP);
+  }
+
+  // движение шариков
+  for (byte j = 0; j < BALLS_AMOUNT; j++) {
+
+    // движение шариков
+    for (byte i = 0; i < 2; i++) {
+      coord[j][i] += vector[j][i];
+      if (coord[j][i] < 0) {
+        coord[j][i] = 0;
+        vector[j][i] = -vector[j][i];
+      }
+    }
+
+    if (coord[j][0] > ((uint8_t)db["width"] - 1) * 10) {
+      coord[j][0] = ((uint8_t)db["width"] - 1) * 10;
+      vector[j][0] = -vector[j][0];
+    }
+    if (coord[j][1] > ((uint8_t)db["height"] - 1) * 10) {
+      coord[j][1] = ((uint8_t)db["height"] - 1) * 10;
+      vector[j][1] = -vector[j][1];
+    }
+    ledss[getPixelNumber(coord[j][0] / 10, coord[j][1] / 10)] =  ballColors[j];
+  }
 }

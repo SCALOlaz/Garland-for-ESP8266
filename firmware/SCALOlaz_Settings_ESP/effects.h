@@ -147,7 +147,7 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
 };
                   // Кол-во записей массива эффектов. НЕ забываем считать !!!
                   
-constexpr int EF_M_SIZE = 4;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_M_SIZE = 6;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
 // фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
@@ -155,7 +155,9 @@ static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей масси
   ,{ 1, 1, 1, 1, 0, rainbowHorizontalRoutine,   "Rainbow Horizontal" }
   ,{ 1, 1, 1, 1, 1, rainbowDiagonalRoutine,     "Rainbow Diagonal" }
   ,{ 1, 1, 1, 0, 0, crazyCubesRoutine,          "Crazy Cubes" }
-  
+//  ,{ 1, 1, 1, 0, 0, rainbowColorsRoutine,       "Rainbow Pixels" }
+  ,{ 1, 1, 1, 0, 0, matrixRoutine,              "Matrix" }
+  ,{ 1, 1, 1, 0, 0, ballsRoutine,               "Crazy Pixels" }
 };
 
      
