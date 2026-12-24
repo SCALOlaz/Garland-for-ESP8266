@@ -220,7 +220,7 @@ static void build(sets::Builder& b) {
                     }
                     b.endMenu();
                 }
-              b.Switch(SH("autodisandencicle"), LANG(AOCICLE));
+         //     b.Switch(SH("autodisandencicle"), LANG(AOCICLE));
 
               b.Button(SH("restart"), "Restart ESP", sets::Colors::Red);
               b.endGroup();
@@ -278,6 +278,9 @@ static void build(sets::Builder& b) {
           if (db["toggle_autodisable"]) {
                 b.Label(SH("counter_autodisable"), LANG(AOGOFFSET), " ", sets::Colors::Green);  // Осталось времени
           }
+          
+          b.Switch(SH("autodisandencicle"), LANG(AOCICLE));
+           
           b.Slider(SH("brightness"), LANG(BRIGHTNESS), 1, 100, 1, " %");
       } //-- sets::GuestAccess
         b.endGroup();  // НЕ ЗАБЫВАЕМ ЗАВЕРШИТЬ ГРУППУ
@@ -558,9 +561,9 @@ static void build(sets::Builder& b) {
       case SH("conangle"):
       case SH("stripdir"):
           if ((uint8_t)db["width"] < 2) db["width"] = 2;
-          if ((uint8_t)db["width"] > 128) db["width"] = 128;
+          if ((uint8_t)db["width"] > 64) db["width"] = 64;
           if ((uint8_t)db["height"] < 2) db["height"] = 2;
-          if ((uint8_t)db["height"] > 128) db["height"] = 128;
+          if ((uint8_t)db["height"] > 64) db["height"] = 64;
           db["num_leds_m"] = (uint8_t)db["width"] * (uint8_t)db["height"];
           if ((int)db["num_leds_m"] > (int)NUM_LEDS) db["num_leds_m"] = (int)NUM_LEDS;
           db.update();

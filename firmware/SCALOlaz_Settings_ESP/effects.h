@@ -147,7 +147,7 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
 };
                   // Кол-во записей массива эффектов. НЕ забываем считать !!!
                   
-constexpr int EF_M_SIZE = 6;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_M_SIZE = 12;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
 // фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
@@ -158,6 +158,15 @@ static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей масси
 //  ,{ 1, 1, 1, 0, 0, rainbowColorsRoutine,       "Rainbow Pixels" }
   ,{ 1, 1, 1, 0, 0, matrixRoutine,              "Matrix" }
   ,{ 1, 1, 1, 0, 0, ballsRoutine,               "Crazy Pixels" }
+  ,{ 1, 1, 1, 0, 0, starfallRoutine,            "Star Fall" }
+  ,{ 1, 1, 1, 0, 0, sparklesRoutine,            "Sparkles" }
+  ,{ 1, 1, 1, 0, 1, metaBallsRoutine,           "Meta Ball" }
+//  ,{ 1, 1, 1, 0, 0, lightBallsRoutine,          "Light Ball" }      // blur2d  ERROR
+//  ,{ 1, 1, 1, 0, 0, swirlRoutine,               "Swirl" }           // blur2d  ERROR
+  ,{ 1, 1, 1, 0, 0, pspRecreation,              "PSP Recreation" }    // @St3p40(aka Stepko)
+  ,{ 1, 1, 1, 0, 0, worleyNoiseJust,            "Worley Noise" }      // @St3p40(aka Stepko)
+  ,{ 1, 1, 1, 0, 1, worleyNoiseLava,            "Red Lava" }          // @St3p40(aka Stepko)
+//  ,{ 1, 1, 1, 0, 1, xorCircles,                 "Xor Circles" }       // @St3p40(aka Stepko)
 };
 
      

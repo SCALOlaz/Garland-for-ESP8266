@@ -59,8 +59,8 @@ void addcandle() {
 ///////////////////////////////////////////////////////////////// Черный фон
 void addbackground() {
   uint16_t i;
-
-  for (i = 0; i < (int)db["num_leds"] ; i++)
+  int xmax = (db["type"]==0)?(int)db["num_leds"]:(int)db["num_leds_m"];
+  for (i = 0; i < xmax ; i++)
     if ((ledss[i].r < 5) && (ledss[i].g < 5) && (ledss[i].b < 5)) {
         ledss[i].b += 5;    //CRGB(5, 5, 5);  // Fix for FastLED 3.6
 //        ledss[i].g += 5;

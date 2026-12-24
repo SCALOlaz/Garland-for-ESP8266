@@ -437,3 +437,345 @@ void ballsRoutine() {
     ledss[getPixelNumber(coord[j][0] / 10, coord[j][1] / 10)] =  ballColors[j];
   }
 }
+
+// ********************* ЗВЕЗДОПАД ******************
+#define TAIL_STEP 100     // длина хвоста кометы
+#define SATURATION 150    // насыщенность кометы (от 0 до 255)
+#define STAR_DENSE 60     // количество (шанс появления) комет
+
+void starfallRoutine() {
+  if (loadingFlag) {
+    clr();
+  }
+
+  // заполняем головами комет левую и верхнюю линию
+  for (byte i = (uint8_t)db["height"] / 2; i < (uint8_t)db["height"]; i++) {
+    if (getPixColorXY(0, i) == 0
+        && (random(0, STAR_DENSE) == 0)
+        && getPixColorXY(0, i + 1) == 0
+        && getPixColorXY(0, i - 1) == 0)
+      ledss[getPixelNumber(0, i)] = CHSV(random(0, 200), SATURATION, 255);
+  }
+  
+  for (byte i = 0; i < (uint8_t)db["width"] / 2; i++) {
+    if (getPixColorXY(i, (uint8_t)db["height"] - 1) == 0
+        && (random(0, STAR_DENSE) == 0)
+        && getPixColorXY(i + 1, (uint8_t)db["height"] - 1) == 0
+        && getPixColorXY(i - 1, (uint8_t)db["height"] - 1) == 0)
+      ledss[getPixelNumber(i, (uint8_t)db["height"] - 1)] = CHSV(random(0, 200), SATURATION, 255);
+  }
+
+  // сдвигаем по диагонали
+  for (byte y = 0; y < (uint8_t)db["height"] - 1; y++) {
+    for (byte x = (uint8_t)db["width"] - 1; x > 0; x--) {
+        drawPixelXY(x, y, getPixColorXY(x - 1, y + 1));
+    }
+  }
+
+  // уменьшаем яркость левой и верхней линии, формируем "хвосты"
+  for (byte i = (uint8_t)db["height"] / 2; i < (uint8_t)db["height"]; i++) {
+    fadePixel(0, i, TAIL_STEP);
+  }
+  for (byte i = 0; i < (uint8_t)db["width"] / 2; i++) {
+    fadePixel(i, (uint8_t)db["height"] - 1, TAIL_STEP);
+  }
+}
+
+// рандомные гаснущие вспышки
+#define DENSE 7           // плотность конфетти
+#define BRIGHT_STEP 40    // шаг уменьшения яркости
+
+void sparklesRoutine() {
+  if (loadingFlag) {
+    clr();
+  }
+  fader(BRIGHT_STEP);
+  
+  for (byte i = 0; i < DENSE; i++) {
+    byte x = random(1, (uint8_t)db["width"]-1);
+    byte y = random(1, (uint8_t)db["height"]-1);
+    byte Col = random(0, 255);
+    if (getPixColorXY(x, y) == 0) {
+      ledss[getPixelNumber(x, y)] = CHSV(Col, 255, 255);
+
+      ledss[getPixelNumber(x-1, y)] = CHSV(Col, 255, 105);
+      ledss[getPixelNumber(x+1, y)] = CHSV(Col, 255, 115);
+      ledss[getPixelNumber(x, y-1)] = CHSV(Col, 255, 120);
+      ledss[getPixelNumber(x, y+1)] = CHSV(Col, 255, 108);
+
+      ledss[getPixelNumber(x-1, y-1)] = CHSV(Col, 255, 89);
+      ledss[getPixelNumber(x+1, y-1)] = CHSV(Col, 255, 86);
+      ledss[getPixelNumber(x+1, y+1)] = CHSV(Col, 255, 89);
+      ledss[getPixelNumber(x-1, y+1)] = CHSV(Col, 255, 85);
+    }
+  }
+}
+
+//======================= Орбиты планет
+float MBspeed = 1;
+uint8_t ddst = 2;
+
+void metaBallsRoutine() {
+    if (loadingFlag) {
+      MBspeed = random(1,15)/100;
+      ddst = random(1,5);
+      db["scale"] = MBspeed;
+    clr();
+    }
+
+  MBspeed = (int)db["scale"]/1000 + 1;
+  // get some 2 random moving points
+  uint8_t x2 = inoise8(millis() * MBspeed, 25355, 685 ) / (uint8_t)db["width"];
+  uint8_t y2 = inoise8(millis() * MBspeed, 355, 11685 ) / (uint8_t)db["height"];
+
+  uint8_t x3 = inoise8(millis() * MBspeed, 55355, 6685 ) / (uint8_t)db["width"];
+  uint8_t y3 = inoise8(millis() * MBspeed, 25355, 22685 ) / (uint8_t)db["height"];
+
+  // and one Lissajou function
+  uint8_t x1 = beatsin8(23 * MBspeed, 0, (uint8_t)db["width"]);
+  uint8_t y1 = beatsin8(28 * MBspeed, 0, (uint8_t)db["height"]);
+
+  for (uint8_t y = 0; y < (uint8_t)db["height"]; y++) {
+    for (uint8_t x = 0; x < (uint8_t)db["width"]; x++) {
+
+      // calculate distances of the 3 points from actual pixel
+      // and add them together with weightening
+      uint8_t  dx =  abs(x - x1);
+      uint8_t  dy =  abs(y - y1);
+      uint8_t dist = ddst * sqrt((dx * dx) + (dy * dy));
+
+      dx =  abs(x - x2);
+      dy =  abs(y - y2);
+      dist += sqrt((dx * dx) + (dy * dy));
+
+      dx =  abs(x - x3);
+      dy =  abs(y - y3);
+      dist += sqrt((dx * dx) + (dy * dy));
+
+      // inverse result
+      byte color = 1000 / dist;
+
+      // map color between thresholds
+      if (color > 0 and color < 60) {
+        drawPixelXY(x, y, CHSV(color * 9, 255, 255));
+      } else {
+        drawPixelXY(x, y, CHSV(0, 255, 255));
+      }
+    }
+  }
+  // show the 3 points, too
+//  drawPixelXY(x1, y1, CRGB(254, 254, 254));
+//  drawPixelXY(x2, y2, CRGB(254, 254, 254));
+//  drawPixelXY(x3, y3, CRGB(254, 254, 254));
+}
+
+const uint8_t BorderWidth = 2U;
+// ------------- ПЕЙНТБОЛ ------------- 
+
+int effects_speed = 110; //int обосновано.
+
+void lightBallsRoutine() {
+  if (loadingFlag) {
+    clr();
+  }
+  uint8_t blurAmount = dim8_raw(beatsin8(3,64,100));
+//  blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], blurAmount); // blur2d - валит компиляцию!!!
+
+  // Use two out-of-sync sine waves  
+  uint8_t  i = beatsin8(  91, BorderWidth, maxDim-BorderWidth);
+  uint8_t  j = beatsin8( 109, BorderWidth, maxDim-BorderWidth);
+  uint8_t  k = beatsin8(  73, BorderWidth, maxDim-BorderWidth);
+  uint8_t  m = beatsin8( 123, BorderWidth, maxDim-BorderWidth);
+
+  // The color of each point shifts over time, each at a different speed.
+  uint32_t ms = millis();
+  int16_t idx, wh = (uint8_t)db["width"] * (uint8_t)db["height"];
+
+  byte cnt = map(effects_speed, 0, 255, 1, 5);
+  
+  if (cnt <= 1) { idx = getPixelNumber(i, j); if (idx < wh) ledss[idx] += CHSV( ms / 29, 200U, 255U); }
+  if (cnt <= 2) { idx = getPixelNumber(j, k); if (idx < wh) ledss[idx] += CHSV( ms / 41, 200U, 255U); }
+  if (cnt <= 3) { idx = getPixelNumber(k, m); if (idx < wh) ledss[idx] += CHSV( ms / 73, 200U, 255U); }
+  if (cnt <= 4) { idx = getPixelNumber(m, i); if (idx < wh) ledss[idx] += CHSV( ms / 97, 200U, 255U); }
+  
+}
+
+
+
+// ------------- ВОДОВОРОТ -------------
+
+void swirlRoutine() {
+  if (loadingFlag) {
+    clr();
+  }
+
+  // Apply some blurring to whatever's already on the matrix
+  // Note that we never actually clear the matrix, we just constantly
+  // blur it repeatedly.  Since the blurring is 'lossy', there's
+  // an automatic trend toward black -- by design.
+  uint8_t blurAmount = beatsin8(2,10,255);
+//  blur2d( ledss, (uint8_t)db["width"], (uint8_t)db["height"], blurAmount);  // blur2d - валит компиляцию!!!
+
+  // Use two out-of-sync sine waves
+  uint8_t  i = beatsin8( 27, BorderWidth, (uint8_t)db["height"] - BorderWidth);
+  uint8_t  j = beatsin8( 41, BorderWidth, (uint8_t)db["width"] - BorderWidth);
+  
+  // Also calculate some reflections
+  uint8_t ni = ((uint8_t)db["width"]-1)-i;
+  uint8_t nj = ((uint8_t)db["height"]-1)-j;
+
+  int16_t idx, wh = (uint8_t)db["width"] * (uint8_t)db["height"];
+  
+  // The color of each point shifts over time, each at a different speed.
+  uint32_t ms = millis();  
+  idx = getPixelNumber( i, j); if (idx < wh) ledss[idx] += CHSV( ms / 11, 200, 255);
+  idx = getPixelNumber( j, i); if (idx < wh) ledss[idx] += CHSV( ms / 13, 200, 255);
+  idx = getPixelNumber(ni,nj); if (idx < wh) ledss[idx] += CHSV( ms / 17, 200, 255);
+  idx = getPixelNumber(nj,ni); if (idx < wh) ledss[idx] += CHSV( ms / 29, 200, 255);
+  idx = getPixelNumber( i,nj); if (idx < wh) ledss[idx] += CHSV( ms / 37, 200, 255);
+  idx = getPixelNumber(ni, j); if (idx < wh) ledss[idx] += CHSV( ms / 41, 200, 255);    
+}
+
+uint8_t col = 150;
+int xadj;
+void pspRecreation() {
+//PSP background recreation
+//@St3p40(aka Stepko)
+//01.01.23
+  if (loadingFlag) {
+    col = random(10, 255);
+    clr();
+  }
+  xadj = (256 / (uint8_t)db["height"]) << 7;
+  uint32_t t = millis() << 5;
+  for (uint8_t x = 0; x < (uint8_t)db["width"]; x++) {
+    uint16_t h1 = map(inoise16(x * xadj + t), 0, 65535, 0, (uint8_t)db["height"] << 8);
+    uint16_t h2 = map(inoise16(0, 35550, x * xadj + t), 0, 65535, 0, (uint8_t)db["height"] << 8);
+    uint8_t bh1 = uint8_t(h1 >> 8);
+    uint8_t bh2 = uint8_t(h2 >> 8);
+    for (uint8_t y = 0; y < (uint8_t)db["height"]; y++) {
+      ledss[getPixelNumber(x, y)] = CHSV(col, map(y + x, 0, (uint8_t)db["height"] + (uint8_t)db["width"] - 1, 255, 32), map(x - ((uint8_t)db["height"] - 1 - y), 0, (uint8_t)db["width"] - 1, 196, 255));
+      if(y < bh1) 
+        ledss[getPixelNumber(x, y)] += CHSV(0, 0, map(y << 8, 0, h1, 0, 223));
+      if(y < bh2) 
+        ledss[getPixelNumber(x, y)] += CHSV(0, 0, map(y << 8, 0, h2, 0, 223));
+    }
+    ledss[getPixelNumber(x, bh1)] += CHSV(0, 0, (h1 % 256));
+//      ledss[getPixelNumber(x, bh1)] = CHSV(bgclr, 255, bgbri);
+//      ledss[getPixelNumber(x, bh1)] += ColorFromPalette(gCurrentPalette, (h1 % 256), 256, currentBlending);
+    ledss[getPixelNumber(x, bh2)] += CHSV(0, 0, (h2 % 256));
+  }
+}
+
+
+
+//Worley Noise
+//@st3p40 (aka Stepko)
+//15.05.26
+struct {
+  int16_t x;
+  int16_t y;
+  int16_t vx;
+  int16_t vy;
+} cell [64];
+
+void worleyNoise(uint8_t ntype = 0) {
+  uint32_t cell_AM = max((uint8_t)db["width"], (uint8_t)db["height"]);
+  if (loadingFlag) {
+    for(uint16_t i = 0; i < cell_AM; i++)
+    {
+      cell[i].x = random(0, (uint8_t)db["width"] << 8);
+      cell[i].y = random(0, (uint8_t)db["height"] << 8);
+      cell[i].vx = random(-30, 30);
+      cell[i].vy = random(-30, 30);
+    }
+    clr();
+  }
+  
+  if (ntype!=0) fadeToBlackBy(ledss, (int)db["num_leds_m"], 20);              // Fade the strand, where 1 = slow, 255 = fast
+  
+  for(uint16_t i = 0; i < cell_AM; i++)
+  {
+    cell[i].x += cell[i].vx;
+    cell[i].y += cell[i].vy;
+
+    if (cell[i].x < 0) { cell[i].x = 0; cell[i].vx = -cell[i].vx; }
+    if (cell[i].x > ((uint8_t)db["width"]-1) << 8) { cell[i].x = ((uint8_t)db["width"]-1) << 8; cell[i].vx = -cell[i].vx; }
+    if (cell[i].y < 0) { cell[i].y = 0; cell[i].vy = -cell[i].vy; }
+    if (cell[i].y > ((uint8_t)db["height"]-1) << 8) { cell[i].y = ((uint8_t)db["height"]-1) << 8; cell[i].vy = -cell[i].vy; }
+  }
+  
+  uint32_t ssc1, ssc2 = 0xFFFFFFFF;
+  if (ntype==1) ssc1 = (int)db["scale"]*40;
+  
+  for (uint16_t x = 0; x < (uint8_t)db["width"]; x++)
+  {
+    int32_t x8 = (int32_t)x << 8;
+    for (uint16_t y = 0; y < (uint8_t)db["height"]; y++)
+    {
+      int32_t y8 = (int32_t)y << 8;
+      uint32_t m_dist1 = ssc1, m_dist2 = ssc2, m_i1 = 0; //random(0,2);
+      for (uint16_t i = 0; i < cell_AM; i++) {
+        int32_t dx = (int32_t)cell[i].x - x8;
+        int32_t dy = (int32_t)cell[i].y - y8;
+        uint32_t d2 = (dx * dx) + (dy * dy);
+
+        if (d2 < m_dist1) {
+          m_dist2 = m_dist1;
+          m_dist1 = d2;
+          m_i1 = i;
+        } else if (d2 < m_dist2) {
+          m_dist2 = d2;
+        }
+      }
+      uint8_t val = constrain((int32_t)((sqrt(m_dist2) - sqrt(m_dist1))) >> 2, 0, 255);
+      ledss[getPixelNumber(x,y)] = CHSV(m_i1 << 4, 255, val);
+    }
+  }
+//  for(uint16_t i = 0; i < cell_AM; i++)
+//  {
+//    leds[getPixelNumber(cell[i].x >> 8,cell[i].y >> 8)] = CHSV(0, 255, 255); //testing
+//  }
+}
+void worleyNoiseJust() {
+  worleyNoise(0);
+}
+void worleyNoiseLava() {
+  worleyNoise(1);
+}
+
+/*
+
+double log2(double num){
+  double number = log(num)/log(2);
+    return (number);
+}
+
+void xorCircles() {
+  if (loadingFlag) {
+    col = random(10, 250);
+    clr();
+  }
+  uint16_t scale_x = uint16_t(log2(((int)db["scale"]/50)/(uint8_t)db["width"]));
+  uint16_t scale_y = uint16_t(log2(((int)db["scale"]/50)/(uint8_t)db["height"]));
+
+  uint16_t x1sh = beatsin16(5, 0, (uint8_t)db["width"]<<8);
+  uint16_t y1sh = beatsin16(6, 0, (uint8_t)db["height"]<<8);
+  uint16_t x2sh = beatsin16(7, 0, (uint8_t)db["width"]<<8);
+  uint16_t y2sh = beatsin16(4, 0, (uint8_t)db["height"]<<8);
+  for (uint8_t y = 0; y < (uint8_t)db["height"]; y++) {
+    for (uint8_t x = 0; x < (uint8_t)db["width"]; x++) {
+      int8_t cx = ((x<<6)-x1sh) >> 8;
+      int8_t cy = ((y<<6)-y1sh) >> 8;
+      uint16_t a = sqrt16((( cx * cx) + ( cy * cy)));
+      cx = ((x<<6)-x2sh) >> 4;
+      cy = ((y<<6)-y2sh) >> 4;
+      uint8_t v = sqrt16((( cx * cx) + ( cy * cy)));
+    //  ledss[getPixelNumber(x, y)] = uint8_t(sin8(a<<3)^sin8(v<<3));
+      ledss[getPixelNumber(x, y)] = CHSV( col, map(y + x, 0, (uint8_t)db["height"] + (uint8_t)db["width"] - 1, 255, 32), uint8_t(sin8(a<<3)^sin8(v<<3)) );
+    //  leds[getPixelNumber(x, y)] = uint8_t(constrain(map(sin8(a<<3),64,192,0,255),0,255)^ (constrain(map(sin8(v<<3),64,192,0,255),0,255))); // better look
+    }
+  }
+} //trying to make smooth version
+
+*/

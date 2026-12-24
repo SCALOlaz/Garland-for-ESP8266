@@ -28,6 +28,7 @@ String getLevel(int lvl) {
 
 void wifi_init() {
   Serial.print("=== Wifi Networks: ");
+  delay(100); 
   int n = WiFi.scanNetworks();            // Скока вокруг этого г%вна... капец
   if (n == 0)
     Serial.println(s_networks);
@@ -48,6 +49,7 @@ void wifi_init() {
             }
         }
     }
+/*
     for (int i = 0; i < n; i++) {   // Дебаг списка сетей и их мощность
       Serial.print(WiFi.SSID(indices[i]));
       Serial.print("  level: ");
@@ -55,7 +57,7 @@ void wifi_init() {
       Serial.print(" key: ");
       Serial.println(WiFi.encryptionType(indices[i]));
     }
-    
+*/   
 /*  Returns
     byte : value represents the type of encryption
     TKIP (WPA) = 2 WEP = 5 CCMP (WPA) = 4 NONE = 7 AUTO = 8
@@ -78,5 +80,5 @@ void wifi_init() {
 
     if (swh != "") s_networks = swh;              // Мы точно собрали какой-то набор вафель?
   }
-  delay(100);                                     // Остужаем модуль вифи ЕСП, штоп не задымился
+  delay(10);                                     // Остужаем модуль вифи ЕСП, штоп не задымился
 }

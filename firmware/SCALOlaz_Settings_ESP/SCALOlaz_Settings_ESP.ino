@@ -29,13 +29,21 @@ bool eff_work = db["toggleleds"];
 #include "settings.h"
 
 
+void LOGln(String str = "") {
+  Serial.println(str);
+//  Serial.printf("RAM: %d, PSRAM: %d\n", ESP.getFreeHeap(), ESP.getFreePsram());
+  Serial.print("getFreeHeap: "); Serial.println(ESP.getFreeHeap());
+
+}
 
 void setup() {
-  delay(600);    // power-up safety delay
+  delay(1000);    // power-up safety delay
   Serial.begin(115200);
-  Serial.println("");
+  LOGln("-- Setup Started --");
   // инициализация базы данных начальными значениями
   db_init();
+  LOGln("-- DB Initialized --");
+  
   if (db["unique_name"].length()>1) {
   //    APName = APName + v_vers; // Добавим Точке доступа уникальный ID (когда дохуя таких гирлянд в доме)
       APName += " '" + db["unique_name"].toString() + "'";
@@ -106,12 +114,6 @@ void setup() {
   lang_init();
 }
 
-void LOGln(String str = "") {
-  Serial.println(str);
-//  Serial.printf("RAM: %d, PSRAM: %d\n", ESP.getFreeHeap(), ESP.getFreePsram());
-  Serial.print("getFreeHeap: "); Serial.println(ESP.getFreeHeap());
-
-}
 bool rheap = false;
 
 void loop() {
