@@ -441,7 +441,7 @@ void ballsRoutine() {
 // ********************* ЗВЕЗДОПАД ******************
 #define TAIL_STEP 100     // длина хвоста кометы
 #define SATURATION 150    // насыщенность кометы (от 0 до 255)
-#define STAR_DENSE 60     // количество (шанс появления) комет
+#define STAR_DENSE 90     // количество (шанс появления) комет
 
 void starfallRoutine() {
   if (loadingFlag) {
@@ -514,16 +514,17 @@ void sparklesRoutine() {
 //======================= Орбиты планет
 float MBspeed = 1;
 uint8_t ddst = 2;
-
+uint8_t col2;
 void metaBallsRoutine() {
     if (loadingFlag) {
       MBspeed = random(1,15)/100;
-      ddst = random(1,5);
+      ddst = random(1,4);
+      col2 = random(200,255);
       db["scale"] = MBspeed;
     clr();
     }
 
-  MBspeed = (int)db["scale"]/1000 + 1;
+  MBspeed = (int)db["scale"]/1500 + 1;
   // get some 2 random moving points
   uint8_t x2 = inoise8(millis() * MBspeed, 25355, 685 ) / (uint8_t)db["width"];
   uint8_t y2 = inoise8(millis() * MBspeed, 355, 11685 ) / (uint8_t)db["height"];
@@ -557,9 +558,9 @@ void metaBallsRoutine() {
 
       // map color between thresholds
       if (color > 0 and color < 60) {
-        drawPixelXY(x, y, CHSV(color * 9, 255, 255));
+        ledss[getPixelNumber(x, y)] = ColorFromPalette(gCurrentPalette, color * 9, col2, currentBlending);
       } else {
-        drawPixelXY(x, y, CHSV(0, 255, 255));
+        ledss[getPixelNumber(x, y)] = ColorFromPalette(gCurrentPalette, 0, col2, currentBlending);
       }
     }
   }
@@ -662,7 +663,7 @@ void pspRecreation() {
     }
     ledss[getPixelNumber(x, bh1)] += CHSV(0, 0, (h1 % 256));
 //      ledss[getPixelNumber(x, bh1)] = CHSV(bgclr, 255, bgbri);
-//      ledss[getPixelNumber(x, bh1)] += ColorFromPalette(gCurrentPalette, (h1 % 256), 256, currentBlending);
+//      ledss[getPixelNumber(x, bh1)] += ColorFromPalette(gCurrentPalette, (h1 % 255), 255, currentBlending);
     ledss[getPixelNumber(x, bh2)] += CHSV(0, 0, (h2 % 256));
   }
 }
@@ -744,25 +745,146 @@ void worleyNoiseLava() {
   worleyNoise(1);
 }
 
-/*
 
-double log2(double num){
-  double number = log(num)/log(2);
-    return (number);
+//// ----------------------------- Color Frizzles ------------------------------
+//(c)stepko
+//04.02.21
+void colorFrizzles() {
+   if (loadingFlag) {
+    col2 = random(2,5);
+    clr();    
+   }
+  fadeToBlackBy(ledss, (int)db["num_leds_m"], 46);
+  
+  for(byte i=col2; i > 0; i--)   {
+    ledss[getPixelNumber(beatsin8(12+i,0,(uint8_t)db["width"]-1),beatsin8(15-i,0,(uint8_t)db["height"]-1))]+=CHSV(beatsin8(12,0,255),255,255);
+    if((uint8_t)db["height"] >16 || (uint8_t)db["width"] >16){
+      ledss[getPixelNumber(beatsin8(12+i,0,(uint8_t)db["width"]-1)+1,beatsin8(15-i,0,(uint8_t)db["height"]-1))]+=CHSV(beatsin8(12,0,255),255,255);
+//      ledss[getPixelNumber(beatsin8(12+i,0,(uint8_t)db["width"]-1)-1,beatsin8(15-i,0,(uint8_t)db["height"]-1))]+=CHSV(beatsin8(12,0,255),255,255);
+      ledss[getPixelNumber(beatsin8(12+i,0,(uint8_t)db["width"]-1),beatsin8(15-i,0,(uint8_t)db["height"]-1)+1)]+=CHSV(beatsin8(12,0,255),255,255);
+//      ledss[getPixelNumber(beatsin8(12+i,0,(uint8_t)db["width"]-1),beatsin8(15-i,0,(uint8_t)db["height"]-1)-1)]+=CHSV(beatsin8(12,0,255),255,255);
+    //  ledss[getPixelNumber(x, bh1)] += ColorFromPalette(gCurrentPalette, (h1 % 256), 2556, currentBlending);
+   }
+  }
+ //   blur2d(ledss,(uint8_t)db["width"],(uint8_t)db["height"],16);
+  delay(16);
+} //loop
+
+
+/////////////////////////////////////////////////////////////////
+//horisontal move heart bump 
+//for 14x14 Soulmate matrix ( and any other now )
+//Yaroslaw Turbin 29.12.2020
+//https://vk.com/ldirko
+//https://www.reddit.com/user/ldirko/
+
+//upd 12-03-2020 fix for any resolution and added move texture 
+
+CRGB chsvLut[256];
+
+int8_t bump[]  = {
+ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,  
+ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x11, 0x2b, 0x29, 0x0f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x00, 0x00, 0x0e, 0x2d, 0x34, 0x34, 0x2c, 0x0d, 0x00, 0x00, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x00, 0x0d, 0x2c, 0x38, 0x3c, 0x3c, 0x37, 0x2a, 0x0b, 0x00, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x0b, 0x28, 0x38, 0x3e, 0x41, 0x42, 0x3f, 0x37, 0x28, 0x09, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x09, 0x26, 0x36, 0x3e, 0x43, 0x46, 0x46, 0x42, 0x3f, 0x35, 0x25, 0x08, 0x00, 0x00,  
+ 0x00, 0x00, 0x18, 0x2e, 0x38, 0x41, 0x47, 0x46, 0x46, 0x45, 0x40, 0x38, 0x2c, 0x16, 0x00, 0x00, 
+ 0x00, 0x03, 0x1c, 0x2d, 0x39, 0x3f, 0x43, 0x47, 0x47, 0x44, 0x3f, 0x37, 0x2d, 0x1a, 0x02, 0x00, 
+ 0x00, 0x00, 0x17, 0x26, 0x32, 0x39, 0x3e, 0x41, 0x42, 0x3e, 0x39, 0x31, 0x26, 0x15, 0x00, 0x00, 
+ 0x00, 0x00, 0x0b, 0x1e, 0x26, 0x2c, 0x30, 0x2f, 0x30, 0x30, 0x2c, 0x26, 0x1b, 0x0b, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x0b, 0x12, 0x18, 0x13, 0x09, 0x0a, 0x15, 0x18, 0x12, 0x08, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
+ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 
+};
+
+void generateCHSVlut(){
+  for (int j= 0; j<256; j++) 
+//  chsvLut[j]=CHSV(130,255,j);  // for one color 
+    chsvLut[j]=HeatColor(j/1.7);
+//  chsvLut[j] = ColorFromPalette(gCurrentPalette, (j/1.7), 255, currentBlending);  // На разных палитрах выглядит говённо.
 }
 
+void Bumpmap(int8_t lightx, int8_t lighty){ 
+  int col;
+
+// byte text_y_offs = beatsin8(5,1,32);  // for X and Y texture move
+// byte text_x_offs = beatsin8(6,1,32);  // for X and Y texture move
+//byte text_y_offs = 16;                 // for horisontal texture move      for 16x16 matrix byte text_y_offs = 13; 
+  byte text_x_offs = beatsin8(4,1,22);        // for horisontal texture move
+  byte text_y_offs = beatsin8(5,1,32);        // for vertical texture move
+// byte text_x_offs = 0;                      // for vertical texture move
+
+// byte text_y_offs = 0;  //for stay 
+// byte text_x_offs = 0;  //for stay 
+
+  int8_t vly=lighty; 
+
+  for (byte y = 0; y < (uint8_t)db["height"]; y++) { 
+    ++vly;
+    text_y_offs=(text_y_offs+1)%15; if (text_y_offs == 0) {text_y_offs++;} 
+    int8_t vlx=lightx;
+    int y_offs=text_y_offs*16; 
+    int x_offs = text_x_offs;
+  
+    for (byte x = 0; x < (uint8_t)db["width"]; x++) {
+      ++vlx;
+      x_offs = (x_offs+1)&15;     //%16 changed to &15, be carieful if texture size not 16x16! 
+      int8_t nx=bump[x_offs+y_offs+1]-bump[x_offs+y_offs-1];
+      int8_t ny=bump[x_offs+y_offs+16]-bump[x_offs+y_offs-16];  
+      byte difx=abs8(vlx*7-nx);
+      byte dify=abs8(vly*7-ny);
+      uint16_t temp = difx*difx+dify*dify;
+      // col = (255-(temp/32));   // its very fast
+      col = temp? 255-sqrt16(temp)*3 : 255;      //3 is contrast value, try up if your matrix very blur 
+      if (col<0) col=0; 
+      ledss[getPixelNumber(x,y)] = chsvLut[col]; //thx satubarosu ))
+    }
+  }
+}
+
+#define BumpmapSpeed 10
+void heartBump() {
+   if (loadingFlag) {
+    col2 = random(2,5);
+    generateCHSVlut();
+    clr();    
+   }
+  int8_t lightX = 1- beatsin8(BumpmapSpeed,1,(uint8_t)db["width"]+1,64);
+  int8_t lightY = 1- beatsin8(BumpmapSpeed-5,1,(uint8_t)db["height"]+1, 12);
+  Bumpmap(lightX, lightY);
+} 
+
+
+
+
+
+
+
+
+
+
+/*
+
+double xlog2(double num){
+    double number = log(num)/log(2);
+  return (number);
+}
 void xorCircles() {
   if (loadingFlag) {
     col = random(10, 250);
     clr();
   }
-  uint16_t scale_x = uint16_t(log2(((int)db["scale"]/50)/(uint8_t)db["width"]));
-  uint16_t scale_y = uint16_t(log2(((int)db["scale"]/50)/(uint8_t)db["height"]));
+  uint16_t scale_x = uint16_t(xlog2(((int)db["scale"]/50)/(uint8_t)db["width"]));
+  uint16_t scale_y = uint16_t(xlog2(((int)db["scale"]/50)/(uint8_t)db["height"]));
 
-  uint16_t x1sh = beatsin16(5, 0, (uint8_t)db["width"]<<8);
-  uint16_t y1sh = beatsin16(6, 0, (uint8_t)db["height"]<<8);
-  uint16_t x2sh = beatsin16(7, 0, (uint8_t)db["width"]<<8);
-  uint16_t y2sh = beatsin16(4, 0, (uint8_t)db["height"]<<8);
+  uint16_t x1sh = beatsin8(5, 0, (uint8_t)db["width"]<<8);
+  uint16_t y1sh = beatsin8(6, 0, (uint8_t)db["height"]<<8);
+  uint16_t x2sh = beatsin8(7, 0, (uint8_t)db["width"]<<8);
+  uint16_t y2sh = beatsin8(4, 0, (uint8_t)db["height"]<<8);
   for (uint8_t y = 0; y < (uint8_t)db["height"]; y++) {
     for (uint8_t x = 0; x < (uint8_t)db["width"]; x++) {
       int8_t cx = ((x<<6)-x1sh) >> 8;
@@ -779,3 +901,18 @@ void xorCircles() {
 } //trying to make smooth version
 
 */
+
+
+/*
+void waveWave() {
+  FastLED.clear();
+  double t = millis()/2;
+    for(byte i=0; i < LED_COLS; i++) {
+      byte thisVal = inoise8(i * 45 ,t , t);
+      byte thisMax = map(thisVal, 0, 255, 0, LED_ROWS);
+      for(byte j = 0; j < thisMax; j++) {
+        leds[XY(i, j)] += ColorFromPalette(RainbowColors_p, map(j, 0, thisMax, 250, 0), 255, LINEARBLEND);
+        leds[XY((LED_COLS-1)-i, (LED_ROWS-1)-j)] += ColorFromPalette(RainbowColors_p, map(j, 0, thisMax, 250, 0), 255, LINEARBLEND);
+}}blur2d(leds, LED_COLS, LED_ROWS, 64);delay(16);}
+
+ */
