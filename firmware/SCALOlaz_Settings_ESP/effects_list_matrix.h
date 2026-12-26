@@ -186,6 +186,21 @@ uint16_t XY(uint8_t x, uint8_t y)
   return i;
 }
 */
+
+void GammaCorrectionExp( uint8_t tp = 1 ){   //gamma correction function 
+  byte r,g,b;
+  int nl = (int)db["num_leds"];
+  if (tp==1) nl = (int)db["num_leds_m"];
+  for (uint16_t i=0; i<nl; i++){
+    r=ledss[i].r;
+    g=ledss[i].g;
+    b=ledss[i].b;
+    ledss[i].r = pgm_read_byte(exp_gamma + r);
+    ledss[i].g = pgm_read_byte(exp_gamma + g);
+    ledss[i].b = pgm_read_byte(exp_gamma + b);
+  }
+}
+
 ///////////////////////////////////////////////////////////////
 
 
@@ -803,8 +818,8 @@ int8_t bump[]  = {
 
 void generateCHSVlut(){
   for (int j= 0; j<256; j++) 
-//  chsvLut[j]=CHSV(130,255,j);  // for one color 
-    chsvLut[j]=HeatColor(j/1.7);
+//  chsvLut[j] = CHSV(130,255,j);  // for one color 
+    chsvLut[j] = HeatColor(j/1.7);
 //  chsvLut[j] = ColorFromPalette(gCurrentPalette, (j/1.7), 255, currentBlending);  // На разных палитрах выглядит говённо.
 }
 
@@ -849,7 +864,6 @@ void Bumpmap(int8_t lightx, int8_t lighty){
 #define BumpmapSpeed 10
 void heartBump() {
    if (loadingFlag) {
-    col2 = random(2,5);
     generateCHSVlut();
     clr();    
    }
@@ -858,9 +872,89 @@ void heartBump() {
   Bumpmap(lightX, lightY);
 } 
 
+///////////////////////////////////////////////
 
+//Sin plasma  
+//16x16 rgb led matrix demo
+//Yaroslaw Turbin, 09.11.2020 
+//https://vk.com/ldirko
+//https://www.reddit.com/user/ldirko/
 
+void sinPlazma() {
+   if (loadingFlag) {
 
+    clr();    
+   }
+  float t=millis()/250.0;
+ 
+  for (int i = 0; i < (uint8_t)db["width"]; i++) { 
+    for (int j = 0; j < (uint8_t)db["height"]; j++) {
+      byte ind = sin8(i*8+sin8(i*2+6*t))/2+sin8(j*8+sin8(j*2+t*7)/2);
+    //  byte ind = sin8(i*16*sin(PI*j/32+t)+j*8*cos(2*PI*i/32+t*2))>>1;
+    //  byte ind = sin8(i*j)/2-sin8(i*8+t)/2+sin8(i*i+j*j+t)/2;
+    //  byte ind = sin8((i<<4)+t)/2+sin8((j<<4)+t)/2;
+    
+//       ledss[getPixelNumber(i,j)] = CHSV (ind,255,255);
+       ledss[getPixelNumber(i,j)] = ColorFromPalette(gCurrentPalette, ind, 255, currentBlending);  // На разных палитрах выглядит говённо.
+    }
+  }
+}
+
+/////////////////////////////////////////////////////
+//oldschool twister demo effect   
+//rgb led matrix demo
+//Yaroslaw Turbin 03-05-2021
+//https://twitter.com/ldir_ko
+//https://vk.com/ldirko
+//https://www.reddit.com/user/ldirko/
+void mydrawLine(byte x, byte x1, byte y, CHSV color, bool dot, bool grad, byte numline, byte side, byte sinOff, uint16_t a) { // my ugly hori line draw function )))
+  
+  byte steps = abs8(x1 - x)+1 ;
+  
+  for (uint16_t i = 1; i <= steps; i++) {
+    byte dx = lerp8by8(x1, x, i * 255 / steps);
+    uint16_t index = getPixelNumber(dx, y);
+    ledss[index] = color; 
+    if (grad) ledss[index] %= (sin8(numline*8+side*64+a+sinOff)+i*255/steps)/2; //for draw gradient line  
+  }
+    if (dot) { //add white point at the ends of line 
+    ledss[getPixelNumber(x, y)] = CRGB::Black;
+    ledss[getPixelNumber(x1, y)] = CRGB::Black;
+  }
+}
+
+uint16_t az;
+
+void twister() {
+   if (loadingFlag) {
+      clr();    
+   }
+//    clr();
+    az = millis() / 12;
+ 
+    fadeToBlackBy(ledss, (int)db["num_leds_m"], 46);
+    
+    for (uint16_t i = 0; i < (uint8_t)db["width"]; i++) {
+      byte sinOff = sin8(i*8/PI+cos8(az/2+i)/4+az/3);
+  
+      byte x1 = sin8(sinOff+az)*((uint8_t)db["height"])/255;
+      byte x2 = sin8(sinOff+az+64)*((uint8_t)db["height"])/255;
+      byte x3 = sin8(sinOff+az+128)*((uint8_t)db["height"])/255;
+      byte x4 = sin8(sinOff+az+192)*((uint8_t)db["height"])/255;
+      x1= x1>=(uint8_t)db["height"]? ((uint8_t)db["height"]-1):x1;
+      x2= x2>=(uint8_t)db["height"]? ((uint8_t)db["height"]-1):x2;
+      x3= x3>=(uint8_t)db["height"]? ((uint8_t)db["height"]-1):x3;
+      x4= x4>=(uint8_t)db["height"]? ((uint8_t)db["height"]-1):x4;
+  
+      byte hueColor = sin8(az/20);
+      if (x1<x2) mydrawLine(x1, x2, i, CHSV (hueColor,255,255), 1, 1,i,0,sinOff,az);
+      if (x2<x3) mydrawLine(x2, x3, i, CHSV (hueColor+64,255,255), 1, 1,i,1,sinOff,az);
+      if (x3<x4) mydrawLine(x3, x4, i, CHSV (hueColor+128,255,255), 1, 1,i,2,sinOff,az);
+      if (x4<x1) mydrawLine(x4, x1, i, CHSV (hueColor+192,255,255), 1,1,i,3,sinOff,az);
+    } 
+    GammaCorrectionExp(1); //uncomment this when load on matrix
+  }
+  
 
 
 

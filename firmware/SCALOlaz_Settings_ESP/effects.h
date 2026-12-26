@@ -147,7 +147,7 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
 };
                   // Кол-во записей массива эффектов. НЕ забываем считать !!!
                   
-constexpr int EF_M_SIZE = 14;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_M_SIZE = 15;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
 // фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
@@ -167,7 +167,9 @@ static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей масси
   ,{ 1, 1, 1, 0, 1, worleyNoiseLava,            "Red Lava" }          // @St3p40(aka Stepko)
   ,{ 1, 1, 1, 0, 0, colorFrizzles,              "Color Frizzles" }
   ,{ 1, 1, 1, 0, 0, heartBump,                  "Heart Bump" }
-
+  ,{ 1, 1, 1, 1, 0, sinPlazma,                  "Sinus Plazma" }
+//  ,{ 1, 1, 1, 0, 0, twister,                    "Twister" }
+  
 //  ,{ 1, 1, 1, 0, 0, rainbowColorsRoutine,       "Rainbow Pixels" }
 //  ,{ 1, 1, 1, 0, 0, lightBallsRoutine,          "Light Ball" }      // blur2d  ERROR
 //  ,{ 1, 1, 1, 0, 0, swirlRoutine,               "Swirl" }           // blur2d  ERROR
