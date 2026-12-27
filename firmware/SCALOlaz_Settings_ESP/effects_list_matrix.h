@@ -9,6 +9,8 @@
 #include "effects_list.h"
 
 // Специальные функции
+//byte buff[(32+2)*(32+2)];
+
 
 // залить все
 void fillAllMatrix(CRGB color) {
@@ -149,6 +151,32 @@ void fader(byte step) {
     }
   }
 }
+
+/*
+uint16_t buffXY (byte x, byte y){
+  return (y*((uint8_t)db["width"]+2)+x);
+}
+
+void fadeup(){
+  uint16_t sum;
+  for (byte x = 1; x < (uint8_t)db["width"]+1; x++) {
+    for (byte y = 0; y < (uint8_t)db["height"]+1; y++) {
+  
+       sum =  buff [buffXY(x,y)]; 
+       sum += buff [buffXY(x-1,y+1)];
+       sum += buff [buffXY(x,y+1)];
+       sum += buff [buffXY(x+1,y+1)];
+       sum /=4;
+       buff [buffXY(x,y)]=sum;
+    }
+  }
+}
+void randomline (){
+  for (int i = 0; i < (uint8_t)db["width"]+2; i++) {
+    buff[buffXY(i,(uint8_t)db["height"]+1)] = !random8(2)? random8(65,200):0;
+  }
+}
+*/
 
 // Trivial XY function for the SmartMatrix; use a different XY
 // function for different matrix grids. See XYMatrix example for code.
@@ -693,7 +721,7 @@ struct {
   int16_t y;
   int16_t vx;
   int16_t vy;
-} cell [64];
+} cell [32];
 
 void worleyNoise(uint8_t ntype = 0) {
   uint32_t cell_AM = max((uint8_t)db["width"], (uint8_t)db["height"]);
@@ -901,6 +929,182 @@ void sinPlazma() {
 }
 
 /////////////////////////////////////////////////////
+
+//Perlin noise fire procedure 
+//16x16 rgb led matrix demo
+//Yaroslaw Turbin, 22.06.2020 
+//https://vk.com/ldirko
+//https://www.reddit.com/user/ldirko/
+//https://www.reddit.com/r/FastLED/comments/hgu16i/my_fire_effect_implementation_based_on_perlin/
+
+//idea in make perlin noise with time offset X and Z coord 
+//this automatic scroll fire pattern    
+//and distort fire noise.
+//then substract Y based coodrd value to shift 
+//fire color (not brightness) in palette. 
+//this fadeout color from bottom matrix to up.
+//this need some palette tweak for good looking fire color
+ 
+int scalexy = 60; // scale of fire
+int speed = 20; //speed of effect 
+
+void fireRoutine() {
+   if (loadingFlag) {
+    speed = random(10,40);
+    clr();    
+   }
+  CRGBPalette16 myPal = firepal;
+  scalexy = (int)db["scale"]/12;
+  
+ uint16_t a = millis();
+  for (int i = 0; i < (uint8_t)db["width"]; i++) {
+    for (int j = 0; j < (uint8_t)db["height"]; j++) {
+      ledss[getPixelNumber(((uint8_t)db["width"] - 1) - i, ((uint8_t)db["height"] - 1) - j)] = ColorFromPalette(myPal, qsub8(inoise8(i * scalexy, j * scalexy + a, a / speed), abs8(j - ((uint8_t)db["height"] - 1)) * 255 / ((uint8_t)db["height"] - 1)), 255 /*currentBlending*/ );
+    }
+  }
+}
+
+/////////////////////////////////////
+
+void distorsionWaves() {
+  if (loadingFlag) {
+    
+    clr();    
+  }
+  byte speed = 5;
+
+  uint8_t w = 2;
+  uint8_t scale = (int)db["scale"]/200;
+
+  uint16_t a=millis()/32;
+  uint16_t a2=a/2;
+  uint16_t a3=a/3;
+
+  uint16_t cx =  beatsin8 (10-speed,0,(uint8_t)db["width"])*scale;
+  uint16_t cy =  beatsin8 (12-speed,0,(uint8_t)db["height"])*scale;
+  uint16_t cx1 = beatsin8 (13-speed,0,(uint8_t)db["width"])*scale;
+  uint16_t cy1 = beatsin8 (15-speed,0,(uint8_t)db["height"])*scale;
+  uint16_t cx2 = beatsin8 (17-speed,0,(uint8_t)db["width"])*scale;
+  uint16_t cy2 = beatsin8 (14-speed,0,(uint8_t)db["height"])*scale;
+  
+  uint16_t xoffs=0;
+
+  for (int x = 0; x < (uint8_t)db["width"]; x++) {
+
+     xoffs += scale;
+     uint16_t yoffs = 0;
+
+    for (int y = 0; y < (uint8_t)db["height"]; y++) {
+
+       yoffs += scale;
+
+      // byte rdistort = cos_wave [((x+y)*8+a2)&255]>>1; 
+      // byte gdistort = cos_wave [((x+y)*8+a3+32)&255]>>1;
+      // byte bdistort = cos_wave [((x+y)*8+a+64)&255]>>1;
+
+      byte rdistort = cos_wave [(cos_wave[((x<<3)+a )&255]+cos_wave[((y<<3)-a2)&255]+a3   )&255]>>1; 
+      byte gdistort = cos_wave [(cos_wave[((x<<3)-a2)&255]+cos_wave[((y<<3)+a3)&255]+a+32 )&255]>>1; 
+      byte bdistort = cos_wave [(cos_wave[((x<<3)+a3)&255]+cos_wave[((y<<3)-a) &255]+a2+64)&255]>>1; 
+
+      byte valueR = rdistort+ w*  (a- ( ((xoffs - cx) *  (xoffs - cx) +  (yoffs - cy) *   (yoffs - cy))>>7  ));
+      byte valueG = gdistort+ w*  (a2-( ((xoffs - cx1) * (xoffs - cx1) + (yoffs - cy1) *  (yoffs - cy1))>>7 ));
+      byte valueB = bdistort+ w*  (a3-( ((xoffs - cx2) * (xoffs - cx2) + (yoffs - cy2) *  (yoffs - cy2))>>7 ));
+
+      valueR = cos_wave [(valueR)];
+      valueG = cos_wave [(valueG)];
+      valueB = cos_wave [(valueB)];
+
+      uint16_t index = getPixelNumber(x, y);
+      ledss[index].setRGB (valueR,valueG,valueB); 
+    }
+  }
+  GammaCorrectionExp(1);
+}
+
+//////////////////////////////////////////////////////////
+/*
+void toLeds (){
+  CRGBPalette256 myPal = firepal;
+
+  uint16_t buffIndex = 1;//(COLS+3);
+  for (int y = 0; y < (uint8_t)db["height"]; y++) {
+   for (int x = 0; x < (uint8_t)db["width"]; x++) {
+      int index = getPixelNumber(x, ((uint8_t)db["height"]-1)-y);
+      ledss[index] = ColorFromPalette (myPal, buff [buffIndex],255);
+      buffIndex++;
+    }
+  buffIndex+=2; 
+  } 
+}
+
+void fireOldscool() {
+  if (loadingFlag) {
+    
+    clr();    
+  }
+ randomline();
+ fadeup();
+ toLeds();
+// delay(40);
+}
+*/
+//////////////////////////////////////////////////////////////
+
+
+
+/*
+
+double xlog2(double num){
+    double number = log(num)/log(2);
+  return (number);
+}
+void xorCircles() {
+  if (loadingFlag) {
+    col = random(10, 250);
+    clr();
+  }
+  uint16_t scale_x = uint16_t(xlog2(((int)db["scale"]/50)/(uint8_t)db["width"]));
+  uint16_t scale_y = uint16_t(xlog2(((int)db["scale"]/50)/(uint8_t)db["height"]));
+
+  uint16_t x1sh = beatsin8(5, 0, (uint8_t)db["width"]<<8);
+  uint16_t y1sh = beatsin8(6, 0, (uint8_t)db["height"]<<8);
+  uint16_t x2sh = beatsin8(7, 0, (uint8_t)db["width"]<<8);
+  uint16_t y2sh = beatsin8(4, 0, (uint8_t)db["height"]<<8);
+  for (uint8_t y = 0; y < (uint8_t)db["height"]; y++) {
+    for (uint8_t x = 0; x < (uint8_t)db["width"]; x++) {
+      int8_t cx = ((x<<6)-x1sh) >> 8;
+      int8_t cy = ((y<<6)-y1sh) >> 8;
+      uint16_t a = sqrt16((( cx * cx) + ( cy * cy)));
+      cx = ((x<<6)-x2sh) >> 4;
+      cy = ((y<<6)-y2sh) >> 4;
+      uint8_t v = sqrt16((( cx * cx) + ( cy * cy)));
+    //  ledss[getPixelNumber(x, y)] = uint8_t(sin8(a<<3)^sin8(v<<3));
+      ledss[getPixelNumber(x, y)] = CHSV( col, map(y + x, 0, (uint8_t)db["height"] + (uint8_t)db["width"] - 1, 255, 32), uint8_t(sin8(a<<3)^sin8(v<<3)) );
+    //  leds[getPixelNumber(x, y)] = uint8_t(constrain(map(sin8(a<<3),64,192,0,255),0,255)^ (constrain(map(sin8(v<<3),64,192,0,255),0,255))); // better look
+    }
+  }
+} //trying to make smooth version
+
+*/
+
+
+/*
+void waveWave() {
+  FastLED.clear();
+  double t = millis()/2;
+    for(byte i=0; i < LED_COLS; i++) {
+      byte thisVal = inoise8(i * 45 ,t , t);
+      byte thisMax = map(thisVal, 0, 255, 0, LED_ROWS);
+      for(byte j = 0; j < thisMax; j++) {
+        leds[XY(i, j)] += ColorFromPalette(RainbowColors_p, map(j, 0, thisMax, 250, 0), 255, LINEARBLEND);
+        leds[XY((LED_COLS-1)-i, (LED_ROWS-1)-j)] += ColorFromPalette(RainbowColors_p, map(j, 0, thisMax, 250, 0), 255, LINEARBLEND);
+}}blur2d(leds, LED_COLS, LED_ROWS, 64);delay(16);}
+
+ */
+
+
+
+/*
 //oldschool twister demo effect   
 //rgb led matrix demo
 //Yaroslaw Turbin 03-05-2021
@@ -954,59 +1158,28 @@ void twister() {
     } 
     GammaCorrectionExp(1); //uncomment this when load on matrix
   }
-  
-
-
-
-
-
-
-/*
-
-double xlog2(double num){
-    double number = log(num)/log(2);
-  return (number);
-}
-void xorCircles() {
-  if (loadingFlag) {
-    col = random(10, 250);
-    clr();
-  }
-  uint16_t scale_x = uint16_t(xlog2(((int)db["scale"]/50)/(uint8_t)db["width"]));
-  uint16_t scale_y = uint16_t(xlog2(((int)db["scale"]/50)/(uint8_t)db["height"]));
-
-  uint16_t x1sh = beatsin8(5, 0, (uint8_t)db["width"]<<8);
-  uint16_t y1sh = beatsin8(6, 0, (uint8_t)db["height"]<<8);
-  uint16_t x2sh = beatsin8(7, 0, (uint8_t)db["width"]<<8);
-  uint16_t y2sh = beatsin8(4, 0, (uint8_t)db["height"]<<8);
-  for (uint8_t y = 0; y < (uint8_t)db["height"]; y++) {
-    for (uint8_t x = 0; x < (uint8_t)db["width"]; x++) {
-      int8_t cx = ((x<<6)-x1sh) >> 8;
-      int8_t cy = ((y<<6)-y1sh) >> 8;
-      uint16_t a = sqrt16((( cx * cx) + ( cy * cy)));
-      cx = ((x<<6)-x2sh) >> 4;
-      cy = ((y<<6)-y2sh) >> 4;
-      uint8_t v = sqrt16((( cx * cx) + ( cy * cy)));
-    //  ledss[getPixelNumber(x, y)] = uint8_t(sin8(a<<3)^sin8(v<<3));
-      ledss[getPixelNumber(x, y)] = CHSV( col, map(y + x, 0, (uint8_t)db["height"] + (uint8_t)db["width"] - 1, 255, 32), uint8_t(sin8(a<<3)^sin8(v<<3)) );
-    //  leds[getPixelNumber(x, y)] = uint8_t(constrain(map(sin8(a<<3),64,192,0,255),0,255)^ (constrain(map(sin8(v<<3),64,192,0,255),0,255))); // better look
-    }
-  }
-} //trying to make smooth version
-
 */
 
 
 /*
-void waveWave() {
-  FastLED.clear();
-  double t = millis()/2;
-    for(byte i=0; i < LED_COLS; i++) {
-      byte thisVal = inoise8(i * 45 ,t , t);
-      byte thisMax = map(thisVal, 0, 255, 0, LED_ROWS);
-      for(byte j = 0; j < thisMax; j++) {
-        leds[XY(i, j)] += ColorFromPalette(RainbowColors_p, map(j, 0, thisMax, 250, 0), 255, LINEARBLEND);
-        leds[XY((LED_COLS-1)-i, (LED_ROWS-1)-j)] += ColorFromPalette(RainbowColors_p, map(j, 0, thisMax, 250, 0), 255, LINEARBLEND);
-}}blur2d(leds, LED_COLS, LED_ROWS, 64);delay(16);}
-
- */
+//rgb-hiphotic  
+// rgb led matrix demo
+//Yaroslaw Turbin 
+//https://twitter.com/ldir_ko
+//https://vk.com/ldirko
+//https://www.reddit.com/user/ldirko/
+void rgbHiphotic() {
+  if (loadingFlag) {
+    clr();    
+  }
+  int a = millis()/8;
+  for (int x = 0; x < (uint8_t)db["width"]; x++) {
+    for (int y = 0; y < (uint8_t)db["height"]; y++) {
+//      int index = XY(x, y);
+     ledss[getPixelNumber(x, y)].b=exp_gamma [sin8((x-8)*cos8((y+20)*4)/4+a)];
+     ledss[getPixelNumber(x, y)].g=exp_gamma [(sin8(x*16+a/3)+cos8(y*8+a/2))/2];
+     ledss[getPixelNumber(x, y)].r=exp_gamma [sin8(cos8(x*8+a/3)+sin8(y*8+a/4)+a)];
+   }
+}
+}
+*/

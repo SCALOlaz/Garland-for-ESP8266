@@ -561,9 +561,9 @@ static void build(sets::Builder& b) {
       case SH("conangle"):
       case SH("stripdir"):
           if ((uint8_t)db["width"] < 2) db["width"] = 2;
-          if ((uint8_t)db["width"] > 64) db["width"] = 64;
+          if ((uint8_t)db["width"] > 32) db["width"] = 32;
           if ((uint8_t)db["height"] < 2) db["height"] = 2;
-          if ((uint8_t)db["height"] > 64) db["height"] = 64;
+          if ((uint8_t)db["height"] > 32) db["height"] = 32;
           db["num_leds_m"] = (uint8_t)db["width"] * (uint8_t)db["height"];
           if ((int)db["num_leds_m"] > (int)NUM_LEDS) db["num_leds_m"] = (int)NUM_LEDS;
           db.update();

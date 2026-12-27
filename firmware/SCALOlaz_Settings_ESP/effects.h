@@ -147,7 +147,7 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
 };
                   // Кол-во записей массива эффектов. НЕ забываем считать !!!
                   
-constexpr int EF_M_SIZE = 15;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_M_SIZE = 17;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
 // фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
@@ -168,6 +168,12 @@ static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей масси
   ,{ 1, 1, 1, 0, 0, colorFrizzles,              "Color Frizzles" }
   ,{ 1, 1, 1, 0, 0, heartBump,                  "Heart Bump" }
   ,{ 1, 1, 1, 1, 0, sinPlazma,                  "Sinus Plazma" }
+  
+  ,{ 1, 1, 1, 0, 1, distorsionWaves,            "Distorsion Waves" }
+  ,{ 1, 1, 1, 1, 1, fireRoutine,                "Fire" }
+  
+//  ,{ 1, 1, 1, 0, 0, fireOldscool,               "Oldscool Fire" }
+//  ,{ 1, 1, 1, 0, 0, rgbHiphotic,                "RGB Hipnotic" }
 //  ,{ 1, 1, 1, 0, 0, twister,                    "Twister" }
   
 //  ,{ 1, 1, 1, 0, 0, rainbowColorsRoutine,       "Rainbow Pixels" }
@@ -523,8 +529,9 @@ void eff_tick() {
             new_friction();
         }     
       }
-      
+      if ((uint8_t)db["selecteffect"]>EF_SIZE) db["selecteffect"] = 0;
       if ( db["type"]==0 ) (*arrEff[(uint8_t)db["selecteffect"]].func)();          // рисуем выбранный ЭФФЕКТ
+      if ((uint8_t)db["selecteffect_m"]>EF_M_SIZE) db["selecteffect_m"] = 0;
       if ( db["type"]==1 ) (*arrEff_m[(uint8_t)db["selecteffect_m"]].func)();          // рисуем выбранный ЭФФЕКТ
       
         if (db["toggle_background"] && ( 
