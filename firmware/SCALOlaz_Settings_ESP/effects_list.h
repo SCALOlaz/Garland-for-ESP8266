@@ -322,12 +322,10 @@ void blendwave() {
 void plasma() {
   if (loadingFlag) {
     clr();
-    if (loadingFlag==false){
         freq1 = random(5, 33);
         freq2 = random(5, 33);
         phase1 = random(5, 33);
         phase2 = random(5, 33);
-    }
   }
   int thisPhase = beatsin8(phase1, -64, 64);                                              // Setting phase change for a couple of waves.
   int thatPhase = beatsin8(phase2, -64, 64);
@@ -345,11 +343,9 @@ byte l_var;
 void bigcandle() {
   if (loadingFlag) {
     clr();
-    if (loadingFlag==false){
         thisdelay = random(10, 25);
         palchg = 0;
         l_var = random(0, 1);
-    }
   }
     uint16_t x;
     for (x = 0; x < (int)db["num_leds"]; x++) {
@@ -423,12 +419,10 @@ void colorwaves() {
 void confetti_pal() {                                                                                               // random colored speckles that blink in and fade smoothly
   if (loadingFlag) {
     clr();
-    if (loadingFlag==false){
         thisdelay = 20;
         thisinc = random(1, 8);
         thisfade = random(1, 16);
         thisdiff = random(1, 8)*8;
-    }
   }
     fadeToBlackBy(ledss, (int)db["num_leds"], thisfade);        //Затухание светодиодов на значение thisfade
     uint16_t pos = random16((int)db["num_leds"]);
@@ -467,13 +461,11 @@ uint8_t numdots;
 void juggle_pal() {                                           // Several colored dots, weaving in and out of sync with each other
   if (loadingFlag) {
     clr();
-    if (loadingFlag==false){
         thisdelay = 10;
         numdots = random(1, 3)*2;
         thisbeat = random(1, 3)*4;
         thisfade = random(1, 8)*4;
         thisdiff = random(1, 8)*8;
-    }
   }
     thisindex = 0;                                              // Reset the hue values.
     fadeToBlackBy(ledss, (int)db["num_leds"], thisfade);                  //Затухание к черному
@@ -552,11 +544,9 @@ uint16_t scale = 30;          // Wouldn't recommend changing this on the fly, or
 void noise8_pal() {
   if (loadingFlag) {
       clr();
-      if (loadingFlag==false){
           dist = random(100, 12345);
           scale = random(9, 35);
           db["scale"] = scale;
-      }
   }
     for (uint16_t i = 0; i < (int)db["num_leds"]; i++) {  // Just ONE loop to fill up the LED array as all of the pixels change.
       uint16_t index = inoise8(i * (int)db["scale"], dist + i * (int)db["scale"]) % 255; // Get a value from the noise function. I'm using both x and y axis.
@@ -581,14 +571,12 @@ uint16_t hxyinc = 3;       //3
 void noise16_pal() {
     if (loadingFlag) {
         clr();
-        if (loadingFlag==false){
             octaves = random(2, 6);
             hue_octaves = random(2, 6);
             xscale = random(2222, 6666);
             hue_scale = random(10, 26);
             hue_speed = random(1, 21);
             x_speed = random(0, 221); 
-        }
     }
     fill_noise16(ledss, (int)db["num_leds"], octaves, x, xscale, hue_octaves, hxy, hue_scale, hue_time, x_speed);
 
@@ -623,12 +611,10 @@ uint16_t thatcutoff = 192;                                     // You can change
 void two_sin() {                                                              // This is the heart of this program. Sure is short.
   if (loadingFlag) {
       clr();
-      if (loadingFlag==false){
           thathue = random(50, 140);
           thatrot = random(0, 16);
           thatspeed = random(4, 20);
           thatcutoff = random(10, 255);
-      }
   }
 
     thisphase += thisspeed * thisdir;
@@ -649,12 +635,10 @@ void two_sin() {                                                              //
 void radiation() {
   if (loadingFlag) {
       clr();
-      if (loadingFlag==false){
           thathue = random(50, 140);
           thatrot = random(7, 15);
           thatspeed = random(9, 20);
           thatcutoff = random(30, 255);
-      }
   }
   int N3  = (int)db["num_leds"] / 3;
   int N6  = (int)db["num_leds"] / 6;
@@ -694,12 +678,10 @@ void radiation() {
 void inoise16_pal_1() {                                                              // This is the heart of this program. Sure is short.
   if (loadingFlag) {
       clr();
-      if (loadingFlag==false){
           scale = random(500, 1400);                             // the "zoom factor" for the noise
           db["scale"] = scale;
           thatspeed = random(2000, 4000);
           thatcutoff = random(2, 4);
-      }
   }
 
     for (uint16_t i = 0; i < (int)db["num_leds"]; i++) {
@@ -766,3 +748,26 @@ void ripple() {                                                              // 
   } // switch step
 
 } // ripple()
+
+void flowLedStripe() {
+  if (loadingFlag) {
+      clr();
+  }
+
+  const float hl = (int)db["num_leds"]/1.3;   
+  static byte hue=0;
+
+  EVERY_N_MILLISECONDS(80) {(thisdir==1)?hue++:hue--; }  
+
+  int t = millis()/40;
+  for (int i = 0; i <(int)db["num_leds"]; i++) {
+   int c = (abs(i - hl)/hl)*127;
+  
+    c = sin8(c);
+    c = sin8(c/2+ t);
+    byte b = sin8(c+t/8); 
+  
+   ledss [i] = CHSV(b+hue,255,255);
+  
+  }
+}

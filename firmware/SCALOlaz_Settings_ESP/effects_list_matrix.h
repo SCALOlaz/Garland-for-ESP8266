@@ -950,11 +950,13 @@ int speed = 20; //speed of effect
 
 void fireRoutine() {
    if (loadingFlag) {
+    scalexy = random(40,70);
     speed = random(10,40);
+    db["scale"] = scalexy*10;
     clr();    
    }
   CRGBPalette16 myPal = firepal;
-  scalexy = (int)db["scale"]/12;
+  scalexy = (int)db["scale"]/10 + 10;
   
  uint16_t a = millis();
   for (int i = 0; i < (uint8_t)db["width"]; i++) {
@@ -1022,6 +1024,68 @@ void distorsionWaves() {
 }
 
 //////////////////////////////////////////////////////////
+
+void wavingCells() {
+  if (loadingFlag) {
+    
+    clr();    
+  }
+  float t = millis()/50.;
+  for(byte x =0; x <(uint8_t)db["width"]; x++){
+    for(byte y =0; y <(uint8_t)db["height"]; y++){
+      ledss[getPixelNumber(x,y)] = ColorFromPalette(gCurrentPalette /*HeatColors_p*/,((sin8((x*10)+sin8(y*5+t*5.))+cos8(y*10))+1)+t, 255, currentBlending);
+    }
+  }
+}
+
+///////////////////////////////////
+
+//// ----------------------------- Plasm Ball ------------------------------
+//(c)stepko
+//24.03.21
+void plazmBall() {
+  if (loadingFlag) {
+    
+    clr();    
+  }
+  fadeToBlackBy(ledss, (int)db["num_leds_m"], 36);
+  
+  double t = millis()/8;
+  for (byte i = 0; i < (uint8_t)db["width"]; i++) {
+    byte thisVal = inoise8(i * 30, t, t);
+    byte thisMax = map(thisVal, 0, 255, 0, (uint8_t)db["width"]);
+    for (byte j = 0; j < (uint8_t)db["height"]; j++) {
+      byte thisVal_ = inoise8(t, j * 30, t);
+      byte thisMax_ = map(thisVal_, 0, 255, 0, (uint8_t)db["height"]);
+      byte x = (i+thisMax_ -((uint8_t)db["width"] * 2 - (uint8_t)db["width"]) / 2);
+      byte y = (j+thisMax -((uint8_t)db["width"] * 2 - (uint8_t)db["width"]) / 2);
+      byte cx = (i+thisMax_);
+      byte cy = (j+thisMax);
+      ledss[getPixelNumber(i, j)] += ((x-y > -2) && (x-y < 2)) || (((uint8_t)db["width"] - 1 - x-y) > -2 && ((uint8_t)db["width"] - 1 - x-y < 2)) || ((uint8_t)db["width"] - cx == 0) || ((uint8_t)db["width"] - 1 - cx == 0) || (((uint8_t)db["height"] - cy == 0) || ((uint8_t)db["height"] - 1 - cy == 0)) ? CHSV(beat8(5), thisVal_, thisVal) : CHSV(0, 0, 0);
+    }
+  }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+//  delay(16);
+}
+
+/////////////////////////////////////////
+
+int ap, xp, yp;
+void patTrick() {
+  if (loadingFlag) {
+    
+    clr();    
+  }
+  ap = millis() / 5;
+  for (xp = 0; xp < (uint8_t)db["width"]; xp++) {
+    for (yp = 0; yp < (uint8_t)db["height"]; yp++) {
+      if (!(((xp + sin8(ap / 2) / 16) % (uint8_t)db["width"] * 6 ^ (yp + cos8(ap / 3) / 16) % (uint8_t)db["height"] * 6) % 5))
+        ledss[getPixelNumber(xp, yp)].setHue(sin8(xp * 4 + cos8(yp * 2 + ap / 4) + ap / 3));
+      else ledss[getPixelNumber(xp, yp)] = 0; 
+    } 
+  } 
+}
+
 /*
 void toLeds (){
   CRGBPalette256 myPal = firepal;

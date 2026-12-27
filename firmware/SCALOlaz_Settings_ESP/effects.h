@@ -118,7 +118,7 @@ struct Eff_Items
   void (*func)();     // (void) Адрес функции эффекта на выполнение  
   String sName;       // (String) Отображаемое название эффекта
 };
-constexpr int EF_SIZE = 22;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_SIZE = 23;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
 // фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
@@ -144,10 +144,11 @@ static Eff_Items arrEff[EF_SIZE] =  // Кол-во записей массива
   ,{ 1, 1, 0, 1, 1, inoise16_pal_1,   "iNoise 16 Pal 1" }
   ,{ 1, 1, 1, 1, 0, radiation,        "Radiation Pal" }
   ,{ 1, 1, 1, 1, 0, ripple,           "Ripple Pal" }
+  ,{ 1, 1, 1, 0, 0, flowLedStripe,    "Flow Led Stripe" }
 };
                   // Кол-во записей массива эффектов. НЕ забываем считать !!!
                   
-constexpr int EF_M_SIZE = 17;  // Кол-во записей массива эффектов. НЕ забываем считать
+constexpr int EF_M_SIZE = 20;  // Кол-во записей массива эффектов. НЕ забываем считать
 static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей массива эффектов. НЕ забываем считать !!!!
 {
 // фон? . свечи? . >256 диодов . палитры . масштаб . функция . ИМЯ
@@ -168,9 +169,13 @@ static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей масси
   ,{ 1, 1, 1, 0, 0, colorFrizzles,              "Color Frizzles" }
   ,{ 1, 1, 1, 0, 0, heartBump,                  "Heart Bump" }
   ,{ 1, 1, 1, 1, 0, sinPlazma,                  "Sinus Plazma" }
-  
+
+  ,{ 1, 1, 1, 0, 0, patTrick,                   "Pattern Trick" }
+  ,{ 1, 1, 1, 0, 0, plazmBall,                  "Plazm Ball" }
   ,{ 1, 1, 1, 0, 1, distorsionWaves,            "Distorsion Waves" }
   ,{ 1, 1, 1, 1, 1, fireRoutine,                "Fire" }
+  ,{ 1, 1, 1, 1, 0, wavingCells,                "Waving Cells" }
+
   
 //  ,{ 1, 1, 1, 0, 0, fireOldscool,               "Oldscool Fire" }
 //  ,{ 1, 1, 1, 0, 0, rgbHiphotic,                "RGB Hipnotic" }
