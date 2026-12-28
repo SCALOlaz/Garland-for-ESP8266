@@ -171,7 +171,7 @@ static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей масси
   ,{ 1, 1, 1, 1, 0, sinPlazma,                  "Sinus Plazma" }
 
   ,{ 1, 1, 1, 0, 0, patTrick,                   "Pattern Trick" }
-  ,{ 1, 1, 1, 0, 0, plazmBall,                  "Plazm Ball" }
+  ,{ 1, 1, 1, 0, 1, plazmaBall,                 "Plazma Figures" }
   ,{ 1, 1, 1, 0, 1, distorsionWaves,            "Distorsion Waves" }
   ,{ 1, 1, 1, 1, 1, fireRoutine,                "Fire" }
   ,{ 1, 1, 1, 1, 0, wavingCells,                "Waving Cells" }

@@ -1043,22 +1043,26 @@ void wavingCells() {
 //// ----------------------------- Plasm Ball ------------------------------
 //(c)stepko
 //24.03.21
-void plazmBall() {
+byte scalel = 30;
+void plazmaBall() {
   if (loadingFlag) {
-    
+     scalel = random(3,50);
+     db["scale"] = scalel*25;
     clr();    
   }
-  fadeToBlackBy(ledss, (int)db["num_leds_m"], 36);
+  fadeToBlackBy(ledss, (int)db["num_leds_m"], 38);
   
-  double t = millis()/8;
+  double t = millis()/16;
+  scalel = (int)db["scale"]/25;
+  
   for (byte i = 0; i < (uint8_t)db["width"]; i++) {
-    byte thisVal = inoise8(i * 30, t, t);
+    byte thisVal = inoise8(i * scalel /*30*/, t, t);
     byte thisMax = map(thisVal, 0, 255, 0, (uint8_t)db["width"]);
     for (byte j = 0; j < (uint8_t)db["height"]; j++) {
-      byte thisVal_ = inoise8(t, j * 30, t);
+      byte thisVal_ = inoise8(t, j * scalel /*30*/, t);
       byte thisMax_ = map(thisVal_, 0, 255, 0, (uint8_t)db["height"]);
       byte x = (i+thisMax_ -((uint8_t)db["width"] * 2 - (uint8_t)db["width"]) / 2);
-      byte y = (j+thisMax -((uint8_t)db["width"] * 2 - (uint8_t)db["width"]) / 2);
+      byte y = (j+thisMax -((uint8_t)db["width"] * 2 - (uint8_t)db["width"]) / 2)-2;
       byte cx = (i+thisMax_);
       byte cy = (j+thisMax);
       ledss[getPixelNumber(i, j)] += ((x-y > -2) && (x-y < 2)) || (((uint8_t)db["width"] - 1 - x-y) > -2 && ((uint8_t)db["width"] - 1 - x-y < 2)) || ((uint8_t)db["width"] - cx == 0) || ((uint8_t)db["width"] - 1 - cx == 0) || (((uint8_t)db["height"] - cy == 0) || ((uint8_t)db["height"] - 1 - cy == 0)) ? CHSV(beat8(5), thisVal_, thisVal) : CHSV(0, 0, 0);
@@ -1085,6 +1089,10 @@ void patTrick() {
     } 
   } 
 }
+
+///////////////////////////////////////
+
+
 
 /*
 void toLeds (){
