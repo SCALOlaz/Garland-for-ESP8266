@@ -383,7 +383,7 @@ void crazyCubesRoutine() {
       for (byte j = 0; j < BALL_SIZE; j++)
         ledss[getPixelNumber(coordA[k] / 10 + i, coordB[k] / 10 + j)] = ballColor;
   }
-
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 // *********** радуга активных светодиодов (рисунка) ***********
@@ -421,6 +421,7 @@ void matrixRoutine() {
       drawPixelXY(x, y, getPixColorXY(x, y + 1));
     }
   }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 // ********************************* ШАРИКИ *********************************
@@ -479,6 +480,7 @@ void ballsRoutine() {
     }
     ledss[getPixelNumber(coord[j][0] / 10, coord[j][1] / 10)] =  ballColors[j];
   }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 // ********************* ЗВЕЗДОПАД ******************
@@ -522,6 +524,7 @@ void starfallRoutine() {
   for (byte i = 0; i < (uint8_t)db["width"] / 2; i++) {
     fadePixel(i, (uint8_t)db["height"] - 1, TAIL_STEP);
   }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 // рандомные гаснущие вспышки
@@ -552,6 +555,7 @@ void sparklesRoutine() {
       ledss[getPixelNumber(x-1, y+1)] = CHSV(Col, 255, 85);
     }
   }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 //======================= Орбиты планет
@@ -752,11 +756,9 @@ void worleyNoise(uint8_t ntype = 0) {
   uint32_t ssc1, ssc2 = 0xFFFFFFFF;
   if (ntype==1) ssc1 = (int)db["scale"]*40;
   
-  for (uint16_t x = 0; x < (uint8_t)db["width"]; x++)
-  {
+  for (uint16_t x = 0; x < (uint8_t)db["width"]; x++){
     int32_t x8 = (int32_t)x << 8;
-    for (uint16_t y = 0; y < (uint8_t)db["height"]; y++)
-    {
+    for (uint16_t y = 0; y < (uint8_t)db["height"]; y++){
       int32_t y8 = (int32_t)y << 8;
       uint32_t m_dist1 = ssc1, m_dist2 = ssc2, m_i1 = 0; //random(0,2);
       for (uint16_t i = 0; i < cell_AM; i++) {
@@ -776,6 +778,8 @@ void worleyNoise(uint8_t ntype = 0) {
       ledss[getPixelNumber(x,y)] = CHSV(m_i1 << 4, 255, val);
     }
   }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+
 //  for(uint16_t i = 0; i < cell_AM; i++)
 //  {
 //    leds[getPixelNumber(cell[i].x >> 8,cell[i].y >> 8)] = CHSV(0, 255, 255); //testing
@@ -809,8 +813,8 @@ void colorFrizzles() {
     //  ledss[getPixelNumber(x, bh1)] += ColorFromPalette(gCurrentPalette, (h1 % 256), 2556, currentBlending);
    }
   }
- //   blur2d(ledss,(uint8_t)db["width"],(uint8_t)db["height"],16);
-  delay(16);
+//   blur2d(ledss,(uint8_t)db["width"],(uint8_t)db["height"],16);
+//  delay(16);
 } //loop
 
 
@@ -926,6 +930,7 @@ void sinPlazma() {
        ledss[getPixelNumber(i,j)] = ColorFromPalette(gCurrentPalette, ind, 255, currentBlending);  // На разных палитрах выглядит говённо.
     }
   }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 /////////////////////////////////////////////////////
@@ -964,6 +969,7 @@ void fireRoutine() {
       ledss[getPixelNumber(((uint8_t)db["width"] - 1) - i, ((uint8_t)db["height"] - 1) - j)] = ColorFromPalette(myPal, qsub8(inoise8(i * scalexy, j * scalexy + a, a / speed), abs8(j - ((uint8_t)db["height"] - 1)) * 255 / ((uint8_t)db["height"] - 1)), 255 /*currentBlending*/ );
     }
   }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 /////////////////////////////////////
@@ -1087,12 +1093,69 @@ void patTrick() {
         ledss[getPixelNumber(xp, yp)].setHue(sin8(xp * 4 + cos8(yp * 2 + ap / 4) + ap / 3));
       else ledss[getPixelNumber(xp, yp)] = 0; 
     } 
-  } 
+  }
+//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 ///////////////////////////////////////
 
+uint8_t regime = 1;
+uint8_t CodeR(byte x, byte y, double t) {
+   switch (regime) {
+     case 0:
+       return sin8((x - 8) * cos8((y + 20) * 4) / 4 + t);
+       break;
+     case 1:
+       return inoise8(x * 20, y * 20, t);
+       break;
+     default:
+      return 0;
+      break;
+   }
+}
+uint8_t CodeG(byte x, byte y, double t) {
+   switch (regime) {
+     case 0:
+       return (sin8(x * 16 + t / 3) + cos8(y * 8 + t / 2)) / 2;
+       break;
+     case 1:
+       return inoise8(x * 20, y * 20 + t);
+       break;
+     default:
+      return 0;
+      break;
+   }
+}
+uint8_t CodeB(byte x, byte y, double t) {
+   switch (regime) {
+     case 0:
+       return sin8(cos8(x * 8 + t / 3) + sin8(y * 8 + t / 4) + t);
+       break;
+     case 1:
+       return inoise8(x * 20 + t, y * 20);
+       break;
+     default:
+      return 0;
+      break;
+   }
+}
 
+void stepkoLand() {
+  if (loadingFlag) {
+    regime = random(0,1);
+    clr();    
+  }
+   double t = millis() / 5;
+   for (byte x = 0; x < (uint8_t)db["width"]; x++) {
+     for (byte y = 0; y < (uint8_t)db["height"]; y++) {
+       ledss[getPixelNumber(x, y)].r = CodeR(x, y, t);
+       ledss[getPixelNumber(x, y)].g = CodeG(x, y, t);
+       ledss[getPixelNumber(x, y)].b = CodeB(x, y, t);
+     }
+   }
+}
+
+///////////////////////////////////////////////
 
 /*
 void toLeds (){

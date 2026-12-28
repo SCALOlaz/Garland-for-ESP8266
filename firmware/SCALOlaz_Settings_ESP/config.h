@@ -6,7 +6,7 @@
 #define URL_BIN "https://raw.githubusercontent.com/SCALOlaz/Garland-for-ESP8266/master/bin/SCALOlaz_Settings_ESP.ino.d1_mini.bin"
 #endif
 
-#define VER "3.7"
+#define VER "3.71"
 String APNver = "Garland ";   // Кастомим Имя Точки Доступа ЕСП
 
 // Все настройки находятся в "морде", подключитесь к точке доступа ЕСП, и настраивайте.
