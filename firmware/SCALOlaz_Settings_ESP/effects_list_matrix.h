@@ -19,6 +19,7 @@ void fillAllMatrix(CRGB color) {
   }
 }
 
+
 // функция получения цвета пикселя по его номеру
 uint32_t getPixColorMatrix(int thisPixel) {
   if (thisPixel < 0 || thisPixel > (int)db["num_leds_m"] - 1) return 0;
@@ -148,6 +149,38 @@ void fader(byte step) {
   for (byte i = 0; i < (uint8_t)db["width"]; i++) {
     for (byte j = 0; j < (uint8_t)db["height"]; j++) {
       fadePixel(i, j, step);
+    }
+  }
+}
+
+// замена blur2d() для зигзаг-матрицы — размывает по ЛОГИЧЕСКИМ соседям,
+// а не по буферу (обычный blur2d на зигзаге размывает шов между строками).
+// width/height — логические размеры матрицы, amount — сила размытия 0..255.
+// НЕ зови на одиночные точки (искры) — съест их так же, как blur2d.
+void blur2d_zig(CRGB* leds, uint8_t width, uint8_t height, uint8_t amount) {
+  // один проход 3x3, нормализованный — не накапливает яркость
+  for (uint8_t i = 0; i < width; i++) {
+    for (uint8_t j = 0; j < height; j++) {
+      uint16_t r = 0, g = 0, b = 0;
+      uint8_t n = 0;
+      for (int8_t di = -1; di <= 1; di++) {
+        for (int8_t dj = -1; dj <= 1; dj++) {
+          int16_t ni = i + di;
+          int16_t nj = j + dj;
+          if (ni < 0 || ni >= width || nj < 0 || nj >= height) continue;
+          // берём пиксель из ЛОГИЧЕСКОЙ позиции — зигзаг учтён getPixelNumber,
+          // а не рукописной раскладкой: чёт/нечет строки не ломаем вручную
+          CRGB c = leds[getPixelNumber((width - 1) - ni, (height - 1) - nj)];
+          r += c.r; g += c.g; b += c.b;
+          n++;
+        }
+      }
+      if (n == 0) continue; // не бывает, но линкер не ругается на div-by-zero
+      // amount: 0 — без размытия (оставить как было), 255 — полное усреднение
+      // lerp8by8: blend(old, avg, amount) — плавно, без скачка яркости
+      CRGB avg(r / n, g / n, b / n);
+      CRGB &dst = leds[getPixelNumber((width - 1) - i, (height - 1) - j)];
+      dst = blend(dst, avg, amount);
     }
   }
 }
@@ -383,7 +416,7 @@ void crazyCubesRoutine() {
       for (byte j = 0; j < BALL_SIZE; j++)
         ledss[getPixelNumber(coordA[k] / 10 + i, coordB[k] / 10 + j)] = ballColor;
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 // *********** радуга активных светодиодов (рисунка) ***********
@@ -421,7 +454,7 @@ void matrixRoutine() {
       drawPixelXY(x, y, getPixColorXY(x, y + 1));
     }
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 // ********************************* ШАРИКИ *********************************
@@ -480,7 +513,7 @@ void ballsRoutine() {
     }
     ledss[getPixelNumber(coord[j][0] / 10, coord[j][1] / 10)] =  ballColors[j];
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 // ********************* ЗВЕЗДОПАД ******************
@@ -509,7 +542,8 @@ void starfallRoutine() {
         && getPixColorXY(i - 1, (uint8_t)db["height"] - 1) == 0)
       ledss[getPixelNumber(i, (uint8_t)db["height"] - 1)] = CHSV(random(0, 200), SATURATION, 255);
   }
-
+   blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 36);
+   
   // сдвигаем по диагонали
   for (byte y = 0; y < (uint8_t)db["height"] - 1; y++) {
     for (byte x = (uint8_t)db["width"] - 1; x > 0; x--) {
@@ -524,7 +558,6 @@ void starfallRoutine() {
   for (byte i = 0; i < (uint8_t)db["width"] / 2; i++) {
     fadePixel(i, (uint8_t)db["height"] - 1, TAIL_STEP);
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 // рандомные гаснущие вспышки
@@ -555,7 +588,7 @@ void sparklesRoutine() {
       ledss[getPixelNumber(x-1, y+1)] = CHSV(Col, 255, 85);
     }
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 36);
 }
 
 //======================= Орбиты планет
@@ -611,6 +644,7 @@ void metaBallsRoutine() {
       }
     }
   }
+  blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 26);
   // show the 3 points, too
 //  drawPixelXY(x1, y1, CRGB(254, 254, 254));
 //  drawPixelXY(x2, y2, CRGB(254, 254, 254));
@@ -627,7 +661,7 @@ void lightBallsRoutine() {
     clr();
   }
   uint8_t blurAmount = dim8_raw(beatsin8(3,64,100));
-//  blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], blurAmount); // blur2d - валит компиляцию!!!
+  blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], blurAmount); // blur2d - валит компиляцию!!!
 
   // Use two out-of-sync sine waves  
   uint8_t  i = beatsin8(  91, BorderWidth, maxDim-BorderWidth);
@@ -662,7 +696,7 @@ void swirlRoutine() {
   // blur it repeatedly.  Since the blurring is 'lossy', there's
   // an automatic trend toward black -- by design.
   uint8_t blurAmount = beatsin8(2,10,255);
-//  blur2d( ledss, (uint8_t)db["width"], (uint8_t)db["height"], blurAmount);  // blur2d - валит компиляцию!!!
+  blur2d_zig( ledss, (uint8_t)db["width"], (uint8_t)db["height"], blurAmount);  // blur2d - валит компиляцию!!!
 
   // Use two out-of-sync sine waves
   uint8_t  i = beatsin8( 27, BorderWidth, (uint8_t)db["height"] - BorderWidth);
@@ -778,7 +812,7 @@ void worleyNoise(uint8_t ntype = 0) {
       ledss[getPixelNumber(x,y)] = CHSV(m_i1 << 4, 255, val);
     }
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 
 //  for(uint16_t i = 0; i < cell_AM; i++)
 //  {
@@ -813,7 +847,7 @@ void colorFrizzles() {
     //  ledss[getPixelNumber(x, bh1)] += ColorFromPalette(gCurrentPalette, (h1 % 256), 2556, currentBlending);
    }
   }
-//   blur2d(ledss,(uint8_t)db["width"],(uint8_t)db["height"],16);
+   blur2d_zig(ledss,(uint8_t)db["width"],(uint8_t)db["height"],16);
 //  delay(16);
 } //loop
 
@@ -930,7 +964,7 @@ void sinPlazma() {
        ledss[getPixelNumber(i,j)] = ColorFromPalette(gCurrentPalette, ind, 255, currentBlending);  // На разных палитрах выглядит говённо.
     }
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 /////////////////////////////////////////////////////
@@ -949,7 +983,16 @@ void sinPlazma() {
 //fire color (not brightness) in palette. 
 //this fadeout color from bottom matrix to up.
 //this need some palette tweak for good looking fire color
- 
+#define SPARK_COUNT 24
+struct Spark {
+  float x, y;
+  float vx, vy;
+  uint8_t phase;
+  bool alive;
+};
+
+Spark sparks[SPARK_COUNT];
+
 int scalexy = 60; // scale of fire
 int speed = 20; //speed of effect 
 
@@ -958,18 +1001,59 @@ void fireRoutine() {
     scalexy = random(40,70);
     speed = random(10,40);
     db["scale"] = scalexy*10;
+    for (uint8_t k = 0; k < SPARK_COUNT; k++) sparks[k].alive = false;
     clr();    
    }
   CRGBPalette16 myPal = firepal;
   scalexy = (int)db["scale"]/10 + 10;
   
- uint16_t a = millis();
+uint16_t a = millis();
   for (int i = 0; i < (uint8_t)db["width"]; i++) {
     for (int j = 0; j < (uint8_t)db["height"]; j++) {
       ledss[getPixelNumber(((uint8_t)db["width"] - 1) - i, ((uint8_t)db["height"] - 1) - j)] = ColorFromPalette(myPal, qsub8(inoise8(i * scalexy, j * scalexy + a, a / speed), abs8(j - ((uint8_t)db["height"] - 1)) * 255 / ((uint8_t)db["height"] - 1)), 255 /*currentBlending*/ );
     }
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+  
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 36);
+    
+  if (random(0, 3) == 0) {
+    for (uint8_t k = 0; k < SPARK_COUNT; k++) {
+      if (!sparks[k].alive) {
+        sparks[k].x  = random(0, (uint8_t)db["width"]);
+    //    sparks[k].y  = (uint8_t)db["height"]/2;
+        sparks[k].y = (uint8_t)db["height"]/2 + random(-2, 3);
+        sparks[k].vx = random(-15, 15) / 50.0;
+        sparks[k].vy = random(-40, -20) / 50.0;
+        sparks[k].phase = 255;
+        sparks[k].alive = true;
+        break;
+      }
+    }
+  }
+
+  for (uint8_t k = 0; k < SPARK_COUNT; k++) {
+    if (!sparks[k].alive) continue;
+    if (random(0, 12) == 0) sparks[k].vx += random(-8, 8) / 50.0;
+    if (random(0, 40) == 0) sparks[k].vy = +random(10, 25) / 50.0;
+    sparks[k].x += sparks[k].vx;
+    sparks[k].y += sparks[k].vy;
+    sparks[k].phase -= 4;
+    if (sparks[k].phase < 10 || sparks[k].y < -2 ||
+        sparks[k].x < 0 || sparks[k].x >= (uint8_t)db["width"]) {
+      sparks[k].alive = false;
+      continue;
+    }
+    uint8_t idx = (uint8_t)sparks[k].x;
+    uint8_t jdx = (uint8_t)sparks[k].y;
+    if (idx >= (uint8_t)db["width"] || jdx >= (uint8_t)db["height"]) continue;
+    uint8_t bri = sparks[k].phase;
+    CRGB c = ColorFromPalette(myPal, bri, bri);
+    CRGB &dst = ledss[getPixelNumber(((uint8_t)db["width"] - 1) - idx,
+                                     ((uint8_t)db["height"] - 1) - jdx)];
+    if (c.r > dst.r) dst.r = c.r;
+    if (c.g > dst.g) dst.g = c.g;
+    if (c.b > dst.b) dst.b = c.b;
+  }
 }
 
 /////////////////////////////////////
@@ -1074,7 +1158,7 @@ void plazmaBall() {
       ledss[getPixelNumber(i, j)] += ((x-y > -2) && (x-y < 2)) || (((uint8_t)db["width"] - 1 - x-y) > -2 && ((uint8_t)db["width"] - 1 - x-y < 2)) || ((uint8_t)db["width"] - cx == 0) || ((uint8_t)db["width"] - 1 - cx == 0) || (((uint8_t)db["height"] - cy == 0) || ((uint8_t)db["height"] - 1 - cy == 0)) ? CHSV(beat8(5), thisVal_, thisVal) : CHSV(0, 0, 0);
     }
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 //  delay(16);
 }
 
@@ -1094,7 +1178,7 @@ void patTrick() {
       else ledss[getPixelNumber(xp, yp)] = 0; 
     } 
   }
-//    blur2d(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 16);
 }
 
 ///////////////////////////////////////
@@ -1156,7 +1240,59 @@ void stepkoLand() {
 }
 
 ///////////////////////////////////////////////
+/* ChatGPT "Тяга"
+ *  
+ */
+void tyaga() {
+  if (loadingFlag) {
 
+    clr();    
+  }
+  uint32_t t = millis();
+  for (uint16_t y = 0; y < (uint8_t)db["width"]; y++)
+    for (uint16_t x = 0; x < (uint8_t)db["height"]; x++) {
+
+      // куда сместить — из шума (не синус!):
+      uint8_t ang = inoise8(x * 9, y * 9, t / 13);      // 0..255 — угол
+      int16_t dx = (sin8(ang) - 128) / 9;               // амплитуда ~14 пикселей
+      int16_t dy = (cos8(ang) - 128) / 9;
+
+      // что показать — второй шум, в смещённой точке
+      uint8_t n = inoise8((x * 10 + dx), (y * 10 + dy), t / 19);
+
+      // цвет — из палитры по смещённому шуму, яркость — по его же второй шкале
+      uint8_t bri = inoise8(x * 10 + dx * 2, y * 10 + dy * 2, t / 23);
+      ledss[getPixelNumber(x, y)] = ColorFromPalette(gCurrentPalette, n, bri, currentBlending);
+    }
+}
+
+void pulseKromky() {
+  if (loadingFlag) {
+
+    clr();    
+  }
+  unsigned long t = millis();
+  for (int y = 0; y < (uint8_t)db["height"]; y++)
+    for (int x = 0; x < (uint8_t)db["width"]; x++) {
+
+      // СИНУС №1 в рисунке: граница свет/тень, бежит по X, период ~x*5, время t/9
+      unsigned char edge = sin8(x * 5 + t / 9);          // 0..255, волна вдоль строки
+
+      // ШУМ: выедает дыры в границе — там, где nB высок, кромка гаснет (не светит)
+      unsigned char nB = inoise8(x * 13,  y * 7 + t / 19,  t / 31);
+      unsigned char bri = qsub8(edge, nB * 3 / 4);       // кромка минус шум: дыры по краю волны
+
+      // СИНУС №2 в ЦВЕТЕ: медленный, по Y, не привязан к краю — свой период, своё время
+      //  это НЕ цвет=координата (как в плазме), а цвет=sin(y + t/26) — движется, не сетка
+      unsigned char nH = sin8(y * 6 + t / 26);
+      unsigned char idx = nH + inoise8(x * 4, y * 3, t / 47) / 4;   // +малая доля шума — не повтор
+
+      ledss[getPixelNumber(x, y)] = ColorFromPalette(gCurrentPalette, idx, bri, currentBlending);
+    }
+}
+
+
+//////////////////////////////////////
 /*
 void toLeds (){
   CRGBPalette256 myPal = firepal;
