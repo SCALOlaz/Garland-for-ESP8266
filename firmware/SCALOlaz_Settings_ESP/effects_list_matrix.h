@@ -488,6 +488,7 @@ void ballsRoutine() {
   if (!BALL_TRACK)    // если режим БЕЗ следов шариков
     FastLED.clear();  // очистить
   else {              // режим со следами
+    blur2d_zig(ledss, (uint8_t)db["width"], (uint8_t)db["height"], 36);
     fader(TRACK_STEP);
   }
 
@@ -1240,7 +1241,7 @@ void stepkoLand() {
 }
 
 ///////////////////////////////////////////////
-/* ChatGPT "Тяга"
+/* GigaChat "Тяга"
  *  
  */
 void tyaga() {
@@ -1266,6 +1267,9 @@ void tyaga() {
     }
 }
 
+/* GigaChat "Pulse"
+ *  
+ */
 void pulseKromky() {
   if (loadingFlag) {
 

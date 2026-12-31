@@ -177,7 +177,7 @@ static Eff_Items arrEff_m[EF_M_SIZE] =  // Кол-во записей масси
   ,{ 1, 1, 1, 1, 0, wavingCells,                "Waving Cells" }
 
   ,{ 1, 1, 1, 0, 0, stepkoLand,                 "Stepko Land" }
-  ,{ 1, 1, 1, 1, 0, pulseKromky,                "GhatGPT: Pulse Kromky" }
+  ,{ 1, 1, 1, 1, 0, pulseKromky,                "GigaGhat: Pulse Kromky" }
   
 //  ,{ 1, 1, 1, 0, 0, fireOldscool,               "Oldscool Fire" }
 //  ,{ 1, 1, 1, 0, 0, rgbHiphotic,                "RGB Hipnotic" }
